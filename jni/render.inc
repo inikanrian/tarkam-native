@@ -9,17 +9,25 @@ static const char* FS=
 "float h(vec2 q){vec3 p=fract(vec3(q.xyx)*0.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}"
 "float nz(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}"
 "uniform float dunia;"
+"float fb(vec2 q){return nz(q)*0.5+nz(q*2.1)*0.28+nz(q*4.3)*0.14+nz(q*8.7)*0.08;}"
 "void main(){vec3 c=v;"
 "if(dunia>0.5){"
-"if(wp.y<0.005&&v.r>0.55&&v.g<0.65&&v.b<0.4){float a=nz(wp.xz*0.3),b=nz(wp.xz*1.4),d=nz(wp.xz*5.0);"
-"c*=0.78+a*0.26+b*0.16+d*0.12;"
-"float tepi=smoothstep(8.0,13.0,abs(wp.z))*0.14;"
-"float g=smoothstep(0.63,0.69,a*0.6+b*0.3+d*0.1+tepi);"
-"c=mix(c,vec3(0.30,0.47,0.15)*(0.8+d*0.4),g);}"
-"else if(wp.y<0.0&&v.g>v.r){c*=0.70+nz(wp.xz*0.3)*0.35+nz(wp.xz*1.4)*0.25+nz(wp.xz*5.0)*0.20;}"
-"else if(v.r>0.95&&v.g>0.95){c=mix(c,vec3(0.85,0.62,0.40),smoothstep(0.55,0.85,nz(wp.xz*1.4))*0.6);}"
-"}"
-"if(dunia>0.5)c*=vec3(1.07,1.01,0.91);"
+"vec2 q=wp.xz+vec2(wp.y*0.7,wp.y*0.3);"
+"float a=fb(wp.xz*0.35),b=fb(wp.xz*1.6),d=fb(wp.xz*6.0),e=h(floor(wp.xz*28.0)+floor(wp.y*28.0));"
+"if(wp.y<0.02&&v.r>0.5&&v.g<0.68&&v.b<0.45){"
+"c*=0.68+a*0.34+b*0.22+d*0.16+e*0.10;"
+"float batu=step(0.93,h(floor(wp.xz*9.0)));c=mix(c,vec3(0.62,0.55,0.45),batu*0.5);"
+"float tepi=smoothstep(7.0,13.0,abs(wp.z))*0.16+smoothstep(26.0,34.0,abs(wp.x))*0.10;"
+"float g=smoothstep(0.60,0.68,a*0.55+b*0.32+d*0.13+tepi);"
+"c=mix(c,vec3(0.26,0.46,0.14)*(0.65+d*0.55+e*0.25),g);}"
+"else if(v.g>v.r&&v.g>v.b){c*=0.62+fb(q*2.2)*0.55+d*0.25+e*0.18;"
+"c=mix(c,vec3(0.45,0.66,0.20),smoothstep(0.62,0.85,fb(q*3.1))*0.45);}"
+"else if(v.r>0.6&&v.g<0.45&&v.b<0.3&&wp.y>1.0){"
+"float genteng=0.78+0.22*sin(wp.z*14.0+sin(wp.x*2.0));c*=genteng*(0.85+b*0.3);}"
+"else if(v.r>0.8&&v.g>0.75&&v.b>0.65&&wp.y>0.1){c*=0.88+fb(q*3.0)*0.18;}"
+"else if(v.r>0.95&&v.g>0.95&&wp.y<0.05){c=mix(c,vec3(0.85,0.62,0.40),smoothstep(0.5,0.85,b)*0.65);}"
+"else{c*=0.90+fb(q*4.0)*0.16+e*0.05;}"
+"c*=vec3(1.07,1.01,0.91);}"
 "gl_FragColor=vec4(c,1.0);}";
 static GLuint sh(GLenum t,const char*src){GLuint x=glCreateShader(t);glShaderSource(x,1,&src,0);glCompileShader(x);return x;}
 static void init_shader(){prog=glCreateProgram();glAttachShader(prog,sh(GL_VERTEX_SHADER,VS));glAttachShader(prog,sh(GL_FRAGMENT_SHADER,FS));glLinkProgram(prog);aPos=glGetAttribLocation(prog,"p");aCol=glGetAttribLocation(prog,"c");uMVP=glGetUniformLocation(prog,"m");uDunia=glGetUniformLocation(prog,"dunia");vboTetap=0;}
@@ -362,10 +370,6 @@ static void bulat(float cx,float cy,float r0,float r1,float r,float g,float b){
 static void buat_tetap(){V.clear();
  quad(-60,-40,60,32,-0.05f,0.30f,0.58f,0.18f);
  quad(-34,-13,34,13,0,0.74f,0.54f,0.34f);
- for(int i=0;i<260;i++){float px=-33+((i*37)%660)/10.0f,pz=-12.5f+((i*53)%250)/10.0f;
-  float rr=.5f+((i*29)%10)*.16f;int gr=(i%4==0);
-  for(int k=0;k<8;k++){float a=k*.785f,b=a+.785f;
-   tri(px,.006f,pz,px+cosf(a)*rr,.006f,pz+sinf(a)*rr*.55f,px+cosf(b)*rr,.006f,pz+sinf(b)*rr*.55f,gr?.34f:.66f,gr?.58f:.47f,gr?.20f:.29f);}}
  for(int k=0;k<40;k++){float a=k*.1571f,b=a+.1571f;
   tri(cosf(a)*5.6f,.012f,sinf(a)*5.6f,cosf(a)*5.85f,.012f,sinf(a)*5.85f,cosf(b)*5.85f,.012f,sinf(b)*5.85f,1,1,1);
   tri(cosf(a)*5.6f,.012f,sinf(a)*5.6f,cosf(b)*5.85f,.012f,sinf(b)*5.85f,cosf(b)*5.6f,.012f,sinf(b)*5.6f,1,1,1);}
