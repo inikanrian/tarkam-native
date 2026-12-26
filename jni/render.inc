@@ -1,8 +1,8 @@
 #include <vector>
 #include <cmath>
 static GLuint prog=0; static GLint aPos,aCol,uMVP;
-static const char* VS="attribute vec3 p;attribute vec3 c;varying vec3 v;uniform mat4 m;void main(){v=c;gl_Position=m*vec4(p,1.0);}";
-static const char* FS="precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.0);}";
+static const char* VS="attribute vec3 p;attribute vec3 c;varying vec3 v;varying vec3 wp;uniform mat4 m;void main(){v=c;wp=p;gl_Position=m*vec4(p,1.0);}";
+static const char* FS="precision mediump float;varying vec3 v;varying vec3 wp;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}void main(){float n=h(floor(wp.xz*6.0))*0.14+h(floor(wp.xz*1.5))*0.10;gl_FragColor=vec4(v*(0.88+n),1.0);}";
 static GLuint sh(GLenum t,const char*src){GLuint x=glCreateShader(t);glShaderSource(x,1,&src,0);glCompileShader(x);return x;}
 static void init_shader(){prog=glCreateProgram();glAttachShader(prog,sh(GL_VERTEX_SHADER,VS));glAttachShader(prog,sh(GL_FRAGMENT_SHADER,FS));glLinkProgram(prog);aPos=glGetAttribLocation(prog,"p");aCol=glGetAttribLocation(prog,"c");uMVP=glGetUniformLocation(prog,"m");}
 struct M{float a[16];};
@@ -28,7 +28,7 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  quad(-22,-14,22,-14+w,0.01f,1,1,1);quad(-22,14-w,22,14,0.01f,1,1,1);
  quad(-22,-14,-22+w,14,0.01f,1,1,1);quad(22-w,-14,22,14,0.01f,1,1,1);
  quad(-w/2,-14,w/2,14,0.01f,1,1,1);
- for(int i=0;i<40;i++){float a1=i*6.2831f/40,a2=(i+1)*6.2831f/40;
+ quad(-22,-7,-17,-7+w,0.01f,1,1,1);quad(-22,7-w,-17,7,0.01f,1,1,1);quad(-17-w/2,-7,-17+w/2,7,0.01f,1,1,1);quad(17,-7+w,22,7,0.01f,1,1,1);quad(17,-7,22,-7+w,0.01f,1,1,1);quad(17-w/2,-7,17+w/2,7,0.01f,1,1,1);for(int i=0;i<40;i++){float a1=i*6.2831f/40,a2=(i+1)*6.2831f/40;
   tri(cosf(a1)*4.4f,0.01f,sinf(a1)*4.4f,cosf(a2)*4.4f,0.01f,sinf(a2)*4.4f,cosf(a2)*4.7f,0.01f,sinf(a2)*4.7f,1,1,1);
   tri(cosf(a1)*4.4f,0.01f,sinf(a1)*4.4f,cosf(a2)*4.7f,0.01f,sinf(a2)*4.7f,cosf(a1)*4.7f,0.01f,sinf(a1)*4.7f,1,1,1);}
  glUseProgram(prog);
