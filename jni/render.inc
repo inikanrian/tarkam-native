@@ -144,7 +144,7 @@ static int cetak=0;
 static P pm[12];static int aktif=4,pemilik=-1,skor[2]={0,0},siap=0;
 static float blx=0,blz=0,vx=0,vz=0,camx=0,camz=0,sisa=180,pesta=0,pegang=0;
 static int joyId=-1,lariId=-1,mauOper=0,mauTembak=0,mauTekel=0;static float bly=.32f;static float ox=0,oy=0,jx=0,jy=0;
-static const float TB[4][2]={{0.84f,-0.28f},{0.86f,-0.72f},{0.64f,-0.64f},{0.62f,-0.22f}};
+static const float TB[4][2]={{0.72f,-0.68f},{0.58f,-0.34f},{0.40f,-0.84f},{0.88f,-0.40f}};
 static float batas(float v,float a,float b){return v<a?a:v>b?b:v;}
 static float jarak(float a,float b){return sqrtf(a*a+b*b);}
 static void kickoff(){
@@ -338,12 +338,12 @@ static void pose(size_t n0,const P&p){
 static void kotak(float x1,float y1,float x2,float y2,float r,float g,float b){
  tri(x1,y1,0,x2,y1,0,x2,y2,0,r,g,b);tri(x1,y1,0,x2,y2,0,x1,y2,0,r,g,b);}
 static void tulis(const char*s,float cx,float y,float u,float r,float g,float b){
- static const char*K="0123456789ABEGIKLMNOPRTU:-!";
+ static const char*K="0123456789ABEGIKLMNOPRTU:-!CDFHJSVWYX. ";
  static const char*F[]={"111101101101111","010110010010111","111001111100111","111001111001111","101101111001001",
  "111100111001111","111100111101111","111001001001001","111101111101111","111101111001111","010101111101101",
  "110101110101110","111100111100111","111100101101111","111010010010111","101101110101101","100100100100111",
  "101111111101101","110101101101101","111101101101111","111101111100100","110101110101101","111010010010010",
- "101101101101111","000010000010000","000000111000000","010010010000010"};
+ "101101101101111","000010000010000","000000111000000","010010010000010","011100100100011","110101101101110","111100110100100","101101111101101","001001001101010","011100010001110","101101101101010","101101101111101","101101010010010","101101010101101","000000000000010","000000000000000"};
  int n=0;while(s[n])n++;float a=(float)H/W,x=cx-(n*4-1)*u*a*0.5f;
  for(int i=0;i<n;i++,x+=4*u*a){int k=0;while(K[k]&&K[k]!=s[i])k++;if(!K[k])continue;
   for(int q=0;q<15;q++)if(F[k][q]=='1'){float px=x+(q%3)*u*a,py=y-(q/3)*u;kotak(px,py-u,px+u*a,py,r,g,b);}}}
@@ -353,6 +353,11 @@ static void lingkar(float cx,float cy,float r0,float r1,float c){
  float x1=cosf(p),y1=sinf(p),x2=cosf(q),y2=sinf(q);
  tri(cx+x1*r0*a,cy+y1*r0,0,cx+x1*r1*a,cy+y1*r1,0,cx+x2*r1*a,cy+y2*r1,0,c,c,c*.9f);
  tri(cx+x1*r0*a,cy+y1*r0,0,cx+x2*r1*a,cy+y2*r1,0,cx+x2*r0*a,cy+y2*r0,0,c,c,c*.9f);}}
+static void bulat(float cx,float cy,float r0,float r1,float r,float g,float b){
+ float a=(float)H/W;for(int i=0;i<28;i++){float p=i*6.2831f/28,q=(i+1)*6.2831f/28;
+ float x1=cosf(p),y1=sinf(p),x2=cosf(q),y2=sinf(q);
+ tri(cx+x1*r0*a,cy+y1*r0,0,cx+x1*r1*a,cy+y1*r1,0,cx+x2*r1*a,cy+y2*r1,0,r,g,b);
+ tri(cx+x1*r0*a,cy+y1*r0,0,cx+x2*r1*a,cy+y2*r1,0,cx+x2*r0*a,cy+y2*r0,0,r,g,b);}}
 // Dibuat sekali saja lalu disimpan di memori GPU
 static void buat_tetap(){V.clear();
  quad(-60,-40,60,32,-0.05f,0.30f,0.58f,0.18f);
@@ -411,17 +416,49 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  glVertexAttribPointer(aCol,3,GL_FLOAT,GL_FALSE,24,V.data()+3);
  glDrawArrays(GL_TRIANGLES,0,V.size()/6);
  V.clear();glDisable(GL_DEPTH_TEST);
- float cx=joyId<0?-0.75f:ox/W*2-1,cy=joyId<0?-0.55f:1-oy/H*2;
- lingkar(cx,cy,.27f,.29f,.9f);lingkar(cx+jx*.28f*H/W,cy-jy*.28f,0,.11f,.9f);
- for(int b=0;b<4;b++){lingkar(TB[b][0],TB[b][1],0,.17f,(b==2&&lariId>=0)?.6f:.25f);lingkar(TB[b][0],TB[b][1],.16f,.18f,.9f);}
- tulis("TEMBAK",TB[0][0],TB[0][1]+.034f,.0135f,.94f,.6f,.85f);tulis("TEKEL",TB[3][0],TB[3][1]+.03f,.013f,.94f,.6f,.5f);tulis("OPER",TB[1][0],TB[1][1]+.04f,.017f,.6f,.75f,.94f);tulis("LARI",TB[2][0],TB[2][1]+.04f,.017f,.94f,.9f,.7f);
- kotak(-.42f,.82f,-.1f,.95f,.93f,.7f,.1f);kotak(-.1f,.81f,.1f,.96f,.94f,.93f,.85f);kotak(.1f,.82f,.42f,.95f,.5f,.2f,.75f);
- tulis("KUNING",-.26f,.91f,.018f,.1f,.08f,.05f);tulis("UNGU",.26f,.91f,.018f,.94f,.94f,.94f);
+ float cx=joyId<0?-0.78f:ox/W*2-1,cy=joyId<0?-0.55f:1-oy/H*2;
+ bulat(cx,cy,.26f,.285f,.85f,.85f,.80f);bulat(cx+jx*.26f*H/W,cy-jy*.26f,0,.10f,.75f,.75f,.70f);
+ // tombol coklat transparan ala ss: L1 segitiga kotak O R2 X R1
+ {const float B[7][2]={{.58f,-.02f},{.78f,-.06f},{.58f,-.34f},{.88f,-.40f},{.40f,-.56f},{.72f,-.68f},{.40f,-.84f}};
+  for(int i=0;i<7;i++){bulat(B[i][0],B[i][1],0,.145f,.32f,.20f,.13f);bulat(B[i][0],B[i][1],.14f,.15f,.55f,.38f,.25f);}
+  tulis("L1",.58f,.045f,.020f,.94f,.94f,.94f);tulis("GANTI",.58f,-.045f,.010f,.94f,.94f,.94f);
+  tri(.78f,.015f,0,.735f,-.075f,0,.825f,-.075f,0,.35f,.85f,.75f);tulis("KIPER",.78f,-.115f,.010f,.94f,.94f,.94f);
+  kotak(.545f,-.305f,.615f,-.295f,.85f,.45f,.75f);kotak(.545f,-.375f,.615f,-.365f,.85f,.45f,.75f);
+  kotak(.545f,-.375f,.553f,-.295f,.85f,.45f,.75f);kotak(.607f,-.375f,.615f,-.295f,.85f,.45f,.75f);
+  tulis("BANTUAN",.58f,-.415f,.010f,.94f,.94f,.94f);
+  bulat(.88f,-.40f,.045f,.06f,.94f,.45f,.40f);tulis("SLIDING",.88f,-.475f,.010f,.94f,.94f,.94f);
+  tulis("R2",.40f,-.495f,.020f,.94f,.94f,.94f);tulis("JAGA",.40f,-.585f,.010f,.94f,.94f,.94f);
+  tulis("X",.72f,-.625f,.028f,.45f,.75f,.94f);tulis("TEKAN",.72f,-.755f,.010f,.94f,.94f,.94f);
+  tulis("R1",.40f,-.775f,.020f,.94f,.94f,.94f);tulis("LARI",.40f,-.865f,.010f,.94f,.94f,.94f);}
+ // minimap kiri atas
+ kotak(-.98f,.70f,-.72f,.98f,.16f,.28f,.12f);kotak(-.855f,.70f,-.845f,.98f,.85f,.85f,.80f);
+ for(int i=0;i<12;i++){float mx=-.85f+pm[i].x/34*.12f,my=.84f-pm[i].z/13*.12f;
+  if(pm[i].tim)kotak(mx-.006f,my-.01f,mx+.006f,my+.01f,.65f,.30f,.85f);
+  else kotak(mx-.006f,my-.01f,mx+.006f,my+.01f,.95f,.80f,.15f);}
+ // papan skor tengah
+ kotak(-.36f,.865f,-.075f,.97f,.95f,.72f,.12f);kotak(-.075f,.855f,.075f,.98f,.96f,.95f,.92f);
+ kotak(.075f,.865f,.36f,.97f,.52f,.22f,.78f);
+ tulis("KP. DUKU",-.215f,.945f,.016f,.10f,.08f,.05f);tulis("KP. MANGGIS",.215f,.945f,.014f,.96f,.95f,.92f);
  char a0[3],a1[3],sk[8];angka(a0,skor[0]);angka(a1,skor[1]);
- {int n=0;for(char*p=a0;*p;)sk[n++]=*p++;sk[n++]='-';for(char*p=a1;*p;)sk[n++]=*p++;sk[n]=0;}
- tulis(sk,0,.94f,.022f,.1f,.08f,.05f);
- int d=(int)sisa;char jam[5]={(char)('0'+d/60),':',(char)('0'+d%60/10),(char)('0'+d%10),0};
- kotak(-.07f,.72f,.07f,.80f,.1f,.08f,.05f);tulis(jam,0,.785f,.011f,.94f,.94f,.94f);
+ {int n=0;for(char*p=a0;*p;)sk[n++]=*p++;sk[n++]=' ';sk[n++]='-';sk[n++]=' ';for(char*p=a1;*p;)sk[n++]=*p++;sk[n]=0;}
+ tulis(sk,0,.955f,.024f,.10f,.08f,.05f);
+ int d=(int)sisa;char jam[6]={(char)('0'+d/600%10),(char)('0'+d/60%10),':',(char)('0'+d%60/10),(char)('0'+d%10),0};
+ kotak(-.36f,.795f,.36f,.855f,.18f,.14f,.10f);tulis(jam,-.24f,.845f,.013f,.96f,.95f,.92f);
+ tulis("SIANG",.24f,.845f,.013f,.96f,.95f,.92f);
+ kotak(-.10f,.815f,.10f,.835f,.95f,.72f,.12f);
+ // nama + stamina kanan atas, pause
+ kotak(.60f,.875f,.88f,.97f,.18f,.14f,.10f);tulis("JAMAL",.70f,.95f,.016f,.95f,.80f,.15f);
+ kotak(.62f,.885f,.86f,.905f,.35f,.85f,.45f);
+ bulat(.945f,.915f,0,.065f,.18f,.14f,.10f);
+ kotak(.932f,.885f,.940f,.945f,.96f,.95f,.92f);kotak(.952f,.885f,.960f,.945f,.96f,.95f,.92f);
+ // nama di atas pemain
+ {const char*NM[3]={"JAMAL","RAFAEL","DARMA"};int ID[3]={aktif,(aktif+5)%12,(aktif+7)%12};
+  for(int i=0;i<3;i++){P&p=pm[ID[i]];float X=p.x,Y=3.4f,Z=p.z;
+   float cw=m.a[3]*X+m.a[7]*Y+m.a[11]*Z+m.a[15];if(cw<0.1f)continue;
+   float sx=(m.a[0]*X+m.a[4]*Y+m.a[8]*Z+m.a[12])/cw;
+   float sy=(m.a[1]*X+m.a[5]*Y+m.a[9]*Z+m.a[13])/cw;
+   if(sx<-1||sx>1||sy<-1||sy>1)continue;
+   tulis(NM[i],sx,sy+.035f,.013f,.96f,.85f,.25f);}}
  if(pesta>0)tulis("GOL!",0,.3f,.09f,.94f,.8f,.1f);
  M I={};I.a[0]=I.a[5]=I.a[10]=I.a[15]=1;glUniformMatrix4fv(uMVP,1,GL_FALSE,I.a);glUniform1f(uDunia,0);
  glVertexAttribPointer(aPos,3,GL_FLOAT,GL_FALSE,24,V.data());
