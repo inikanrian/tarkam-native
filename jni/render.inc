@@ -5,7 +5,7 @@
 static GLuint prog=0; static GLint aPos,aCol,uMVP;
 static const char* VS="attribute vec3 p;attribute vec3 c;varying vec3 v;varying vec3 wp;uniform mat4 m;void main(){v=c;wp=p;gl_Position=m*vec4(p,1.0);}";
 static const char* FS=
-"precision mediump float;varying vec3 v;varying vec3 wp;"
+"precision highp float;varying vec3 v;varying vec3 wp;"
 "float h(vec2 q){vec3 p=fract(vec3(q.xyx)*0.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}"
 "float nz(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}"
 "void main(){vec3 c=v;float a=nz(wp.xz*0.3),b=nz(wp.xz*1.4),d=h(floor(wp.xz*9.0));"
@@ -222,7 +222,7 @@ static void tulis(const char*s,float cx,float y,float u,float r,float g,float b)
  static const char*F[]={"111101101101111","010110010010111","111001111100111","111001111001111","101101111001001",
  "111100111001111","111100111101111","111001001001001","111101111101111","111101111001111","010101111101101",
  "110101110101110","111100111100111","111100101101111","111010010010111","101101110101101","100100100100111",
- "101111111101101","101111111111101","111101101101111","111101111100100","110101110101101","111010010010010",
+ "101111111101101","110101101101101","111101101101111","111101111100100","110101110101101","111010010010010",
  "101101101101111","000010000010000","000000111000000","010010010000010"};
  int n=0;while(s[n])n++;float a=(float)H/W,x=cx-(n*4-1)*u*a*0.5f;
  for(int i=0;i<n;i++,x+=4*u*a){int k=0;while(K[k]&&K[k]!=s[i])k++;if(!K[k])continue;
