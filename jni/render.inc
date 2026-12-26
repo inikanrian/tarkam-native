@@ -2,7 +2,12 @@
 #include <cmath>
 static GLuint prog=0; static GLint aPos,aCol,uMVP;
 static const char* VS="attribute vec3 p;attribute vec3 c;varying vec3 v;varying vec3 wp;uniform mat4 m;void main(){v=c;wp=p;gl_Position=m*vec4(p,1.0);}";
-static const char* FS="precision mediump float;varying vec3 v;varying vec3 wp;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}void main(){float n=h(floor(wp.xz*6.0))*0.14+h(floor(wp.xz*1.5))*0.10;gl_FragColor=vec4(v*(0.88+n),1.0);}";
+static const char* FS="precision mediump float;varying vec3 v;varying vec3 wp;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=v;float n=h(floor(wp.xz*6.0))*0.16+h(floor(wp.xz*1.5))*0.12+h(floor(wp.xz*0.35))*0.10;c*=0.82+n;
+float sp=h(floor(wp.xz*14.0));
+if(wp.y<0.02&&abs(wp.x)<22.0&&abs(wp.z)<14.0&&v.r>0.6&&v.g<0.7&&sp>0.86)c=mix(c,vec3(0.30,0.52,0.20),0.75);
+if(wp.y<0.02&&v.g>v.r&&sp>0.90)c=mix(c,vec3(0.55,0.42,0.25),0.6);
+if(v.r>0.95&&v.g>0.95)c*=0.92+sp*0.08;
+gl_FragColor=vec4(c,1.0);}";
 static GLuint sh(GLenum t,const char*src){GLuint x=glCreateShader(t);glShaderSource(x,1,&src,0);glCompileShader(x);return x;}
 static void init_shader(){prog=glCreateProgram();glAttachShader(prog,sh(GL_VERTEX_SHADER,VS));glAttachShader(prog,sh(GL_FRAGMENT_SHADER,FS));glLinkProgram(prog);aPos=glGetAttribLocation(prog,"p");aCol=glGetAttribLocation(prog,"c");uMVP=glGetUniformLocation(prog,"m");}
 struct M{float a[16];};
@@ -41,10 +46,35 @@ static void bambu(float x,float z){
 for(int i=0;i<7;i++){float dx=(i%3-1)*.5f,dz=(i/3)*.5f-.5f;float h=4.5f+(i%3);
 bx(x+dx,z+dz,.14f,.14f,0,h,.55f,.7f,.35f);
 tri(x+dx,h,z+dz,x+dx-.8f,h-.7f,z+dz,x+dx+.8f,h-.7f,z+dz,.25f,.6f,.25f);}}
-static void orang(float x,float z,float r,float g,float b,int duduk){
+static void orang2(float x,float z,float r,float g,float b,int duduk){
 float y=duduk?0.45f:0;bx(x-.13f,z,.18f,.18f,0,y+.45f,.2f,.2f,.35f);bx(x+.13f,z,.18f,.18f,0,y+.45f,.2f,.2f,.35f);
 bx(x,z,.5f,.3f,y+.45f,y+1.05f,r,g,b);bx(x,z,.34f,.34f,y+1.05f,y+1.42f,.85f,.62f,.45f);
 bx(x,z,.36f,.36f,y+1.32f,y+1.45f,.1f,.08f,.06f);
+quad(x-.45f,z-.2f,x+.7f,z+.45f,0.012f,.45f,.33f,.2f);}
+static void cyl(float x,float z,float rad,float y0,float y1,float r,float g,float b){
+for(int i=0;i<10;i++){float a1=i*.6283f,a2=(i+1)*.6283f;
+float x1=x+cosf(a1)*rad,z1=z+sinf(a1)*rad,x2=x+cosf(a2)*rad,z2=z+sinf(a2)*rad;
+float s=.82f+.18f*cosf(a1);
+tri(x1,y0,z1,x2,y0,z2,x2,y1,z2,r*s,g*s,b*s);tri(x1,y0,z1,x2,y1,z2,x1,y1,z1,r*s,g*s,b*s);
+tri(x,y1,z,x1,y1,z1,x2,y1,z2,r,g,b);}}
+static void bola(float x,float y,float z,float rad,float r,float g,float b){
+for(int i=0;i<10;i++){float a1=i*.6283f,a2=(i+1)*.6283f;
+for(int j=0;j<6;j++){float t1=-1.57f+j*.523f,t2=t1+.523f;
+float s=.8f+.2f*cosf(a1);
+tri(x+cosf(a1)*cosf(t1)*rad,y+sinf(t1)*rad,z+sinf(a1)*cosf(t1)*rad,
+x+cosf(a2)*cosf(t1)*rad,y+sinf(t1)*rad,z+sinf(a2)*cosf(t1)*rad,
+x+cosf(a2)*cosf(t2)*rad,y+sinf(t2)*rad,z+sinf(a2)*cosf(t2)*rad,r*s,g*s,b*s);
+tri(x+cosf(a1)*cosf(t1)*rad,y+sinf(t1)*rad,z+sinf(a1)*cosf(t1)*rad,
+x+cosf(a2)*cosf(t2)*rad,y+sinf(t2)*rad,z+sinf(a2)*cosf(t2)*rad,
+x+cosf(a1)*cosf(t2)*rad,y+sinf(t2)*rad,z+sinf(a1)*cosf(t2)*rad,r*s,g*s,b*s);}}}
+static void orang2(float x,float z,float r,float g,float b,int duduk){
+float y=duduk?.35f:0;
+cyl(x-.13f,z,.09f,0,y+.5f,.85f,.62f,.45f);cyl(x+.13f,z,.09f,0,y+.5f,.85f,.62f,.45f);
+cyl(x-.13f,z,.11f,y+.42f,y+.62f,.15f,.15f,.3f);cyl(x+.13f,z,.11f,y+.42f,y+.62f,.15f,.15f,.3f);
+cyl(x,z,.27f,y+.58f,y+1.12f,r,g,b);
+cyl(x-.34f,z,.08f,y+.62f,y+1.05f,r,g,b);cyl(x+.34f,z,.08f,y+.62f,y+1.05f,r,g,b);
+bola(x,y+1.32f,z,.21f,.88f,.65f,.47f);
+bola(x,y+1.40f,z-.03f,.215f,.1f,.08f,.06f);
 quad(x-.45f,z-.2f,x+.7f,z+.45f,0.012f,.45f,.33f,.2f);}
 static void jemuran(float x,float z){
 bx(x-2,z,.08f,.08f,0,1.8f,.4f,.3f,.2f);bx(x+2,z,.08f,.08f,0,1.8f,.4f,.3f,.2f);
@@ -70,13 +100,13 @@ bambu(-24,-14);bambu(24,-14);bambu(-13,-18);bambu(13,-18);bambu(-27,2);bambu(27,
 jemuran(-9,-16.5f);jemuran(9,-16.5f);bendera(-18,-15.5f);bendera(0,-15.5f);bendera(18,-15.5f);
 gawang(-22);gawang(22);
 for(int i=0;i<18;i++){float x=-20+i*2.35f;float c[5][3]={{.9f,.3f,.3f},{.3f,.5f,.9f},{.95f,.85f,.3f},{.4f,.8f,.4f},{.95f,.95f,.95f}};
-orang(x,-15.2f-(i%2)*.7f,c[i%5][0],c[i%5][1],c[i%5][2],1);}
+orang2(x,-15.2f-(i%2)*.7f,c[i%5][0],c[i%5][1],c[i%5][2],1);}
 for(int i=0;i<10;i++){float c[5][3]={{.9f,.3f,.3f},{.3f,.5f,.9f},{.95f,.85f,.3f},{.4f,.8f,.4f},{.95f,.95f,.95f}};
-orang(-24.5f,-10+i*2.1f,c[i%5][0],c[i%5][1],c[i%5][2],1);
-orang(24.5f,-10+i*2.1f,c[(i+2)%5][0],c[(i+2)%5][1],c[(i+2)%5][2],1);}
-orang(-20,0,.2f,.6f,.9f,0);orang(-8,-4,.95f,.8f,.15f,0);orang(-3,3,.95f,.8f,.15f,0);
-orang(4,-3,.95f,.8f,.15f,0);orang(10,4,.95f,.8f,.15f,0);orang(-1,-1,.55f,.3f,.85f,0);
-orang(6,1,.55f,.3f,.85f,0);orang(12,-4,.55f,.3f,.85f,0);orang(18,2,.55f,.3f,.85f,0);orang(20,0,.9f,.4f,.2f,0);
+orang2(-24.5f,-10+i*2.1f,c[i%5][0],c[i%5][1],c[i%5][2],1);
+orang2(24.5f,-10+i*2.1f,c[(i+2)%5][0],c[(i+2)%5][1],c[(i+2)%5][2],1);}
+orang2(-20,0,.2f,.6f,.9f,0);orang2(-8,-4,.95f,.8f,.15f,0);orang2(-3,3,.95f,.8f,.15f,0);
+orang2(4,-3,.95f,.8f,.15f,0);orang2(10,4,.95f,.8f,.15f,0);orang2(-1,-1,.55f,.3f,.85f,0);
+orang2(6,1,.55f,.3f,.85f,0);orang2(12,-4,.55f,.3f,.85f,0);orang2(18,2,.55f,.3f,.85f,0);orang2(20,0,.9f,.4f,.2f,0);
 bx(0,0,.32f,.32f,0,.32f,.95f,.95f,.95f);}
 static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,surf,EGL_HEIGHT,&H);glViewport(0,0,W,H);
  glClearColor(0.55f,0.75f,0.85f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
@@ -87,11 +117,11 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  quad(-22,-14,22,-14+w,0.01f,1,1,1);quad(-22,14-w,22,14,0.01f,1,1,1);
  quad(-22,-14,-22+w,14,0.01f,1,1,1);quad(22-w,-14,22,14,0.01f,1,1,1);
  quad(-w/2,-14,w/2,14,0.01f,1,1,1);
- quad(-22,-7,-17,-7+w,0.01f,1,1,1);quad(-22,7-w,-17,7,0.01f,1,1,1);quad(-17-w/2,-7,-17+w/2,7,0.01f,1,1,1);quad(17,-7+w,22,7,0.01f,1,1,1);quad(17,-7,22,-7+w,0.01f,1,1,1);quad(17-w/2,-7,17+w/2,7,0.01f,1,1,1);for(int i=0;i<40;i++){float a1=i*6.2831f/40,a2=(i+1)*6.2831f/40;
+ quad(-22,-7,-17,-7+w,0.01f,1,1,1);quad(-22,7-w,-17,7,0.01f,1,1,1);quad(-17-w/2,-7,-17+w/2,7,0.01f,1,1,1);quad(17,7-w,22,7,0.01f,1,1,1);quad(17,-7,22,-7+w,0.01f,1,1,1);quad(17-w/2,-7,17+w/2,7,0.01f,1,1,1);for(int i=0;i<40;i++){float a1=i*6.2831f/40,a2=(i+1)*6.2831f/40;
   tri(cosf(a1)*4.4f,0.01f,sinf(a1)*4.4f,cosf(a2)*4.4f,0.01f,sinf(a2)*4.4f,cosf(a2)*4.7f,0.01f,sinf(a2)*4.7f,1,1,1);
   tri(cosf(a1)*4.4f,0.01f,sinf(a1)*4.4f,cosf(a2)*4.7f,0.01f,sinf(a2)*4.7f,cosf(a1)*4.7f,0.01f,sinf(a1)*4.7f,1,1,1);}
  scene();glUseProgram(prog);
- M m=mul(persp(0.96f,(float)W/H,0.1f,200),look(0,17,27,0,0,-3));
+ M m=mul(persp(0.96f,(float)W/H,0.1f,200),look(0,13,26,0,0,-2));
  glUniformMatrix4fv(uMVP,1,GL_FALSE,m.a);
  glEnableVertexAttribArray(aPos);glEnableVertexAttribArray(aCol);
  glVertexAttribPointer(aPos,3,GL_FLOAT,GL_FALSE,24,V.data());
