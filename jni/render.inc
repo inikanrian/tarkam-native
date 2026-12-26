@@ -356,7 +356,7 @@ static void lingkar(float cx,float cy,float r0,float r1,float c){
 // Dibuat sekali saja lalu disimpan di memori GPU
 static void buat_tetap(){V.clear();
  quad(-60,-40,60,32,-0.05f,0.30f,0.58f,0.18f);
- quad(-34,-13,34,13,0,0.82f,0.50f,0.25f);
+ quad(-34,-13,34,13,0,0.66f,0.44f,0.27f);
  float w=0.15f;for(int s=-1;s<=1;s+=2){float a=s*34.0f,b=s*29.5f;quad(fminf(a,b),-4.5f,fmaxf(a,b),-4.5f+w,0.01f,1,1,1);quad(fminf(a,b),4.5f-w,fmaxf(a,b),4.5f,0.01f,1,1,1);quad(b-w/2,-4.5f,b+w/2,4.5f,0.01f,1,1,1);}
  quad(-34,-13,34,-13+w,0.01f,1,1,1);quad(-34,13-w,34,13,0.01f,1,1,1);
  quad(-34,-13,-34+w,13,0.01f,1,1,1);quad(34-w,-13,34,13,0.01f,1,1,1);
