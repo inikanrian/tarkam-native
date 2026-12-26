@@ -416,7 +416,7 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  if(!vboTetap)buat_tetap();
  V.clear();update();scene();glUseProgram(prog);glUniform1f(uDunia,1);
 
- M m=mul(persp(0.82f,(float)W/H,1.0f,150),look(camx*0.85f,7.5f,20+camz,camx,0,-5.0f+camz));
+ M m=mul(persp(0.72f,(float)W/H,1.0f,150),look(camx*0.85f,14.0f,30+camz,camx,0,-3.0f+camz));
  glUniformMatrix4fv(uMVP,1,GL_FALSE,m.a);
  glEnableVertexAttribArray(aPos);glEnableVertexAttribArray(aCol);
  glBindBuffer(GL_ARRAY_BUFFER,vboTetap);
