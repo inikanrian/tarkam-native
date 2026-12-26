@@ -401,11 +401,11 @@ glBufferData(GL_ARRAY_BUFFER,V.size()*sizeof(float),V.data(),GL_STATIC_DRAW);
 glBindBuffer(GL_ARRAY_BUFFER,0);V.clear();}
 static void scene(){
 for(int i=0;i<12;i++){size_t n0=V.size();pemain(pm[i]);
- float t=0.60f+((i*7)%3)*.03f;for(size_t j=n0;j<V.size();j+=6){if(V[j+1]<.01f)continue;V[j]=pm[i].x+(V[j]-pm[i].x)*t;V[j+1]*=t;V[j+2]=pm[i].z+(V[j+2]-pm[i].z)*t;}
+ float t=0.78f+((i*7)%3)*.03f;for(size_t j=n0;j<V.size();j+=6){if(V[j+1]<.01f)continue;V[j]=pm[i].x+(V[j]-pm[i].x)*t;V[j+1]*=t;V[j+2]=pm[i].z+(V[j+2]-pm[i].z)*t;}
  pose(n0,pm[i]);if(jarak(pm[i].sx,pm[i].sz)>2.5f)bola(pm[i].x-pm[i].fx*.4f,.16f,pm[i].z-pm[i].fz*.4f,.22f,.80f,.63f,.42f);}
 for(int i=0;i<16;i++){float q=i*.3927f,w=(i+1)*.3927f;
  tri(blx,.015f,blz,blx+cosf(q)*.55f,.015f,blz+sinf(q)*.55f,blx+cosf(w)*.55f,.015f,blz+sinf(w)*.55f,.16f,.11f,.07f);}
-bola(blx,bly+.06f,blz,.34f,.94f,.94f,.94f);
+bola(blx,bly+.04f,blz,.22f,.94f,.94f,.94f);
 {P&a=pm[aktif];for(int i=0;i<20;i++){float q=i*.31416f,w=(i+1)*.31416f;
 tri(a.x+cosf(q)*.50f,.02f,a.z+sinf(q)*.50f,a.x+cosf(q)*.68f,.02f,a.z+sinf(q)*.68f,a.x+cosf(w)*.68f,.02f,a.z+sinf(w)*.68f,.94f,.85f,.1f);}
 tri(a.x-.22f,2.35f,a.z,a.x+.22f,2.35f,a.z,a.x,2.0f,a.z,.94f,.85f,.1f);}
@@ -429,10 +429,10 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  glDrawArrays(GL_TRIANGLES,0,V.size()/6);
  V.clear();glDisable(GL_DEPTH_TEST);
  float cx=joyId<0?-0.78f:ox/W*2-1,cy=joyId<0?-0.55f:1-oy/H*2;
- bulat(cx,cy,0,.27f,.45f,.33f,.22f);bulat(cx,cy,.26f,.285f,.85f,.80f,.72f);
- bulat(cx+jx*.26f*H/W,cy-jy*.26f,0,.10f,.78f,.72f,.64f);
+ bulat(cx,cy,0,.20f,.45f,.33f,.22f);bulat(cx,cy,.19f,.21f,.85f,.80f,.72f);
+ bulat(cx+jx*.26f*H/W,cy-jy*.26f,0,.075f,.78f,.72f,.64f);
  {const float B[7][2]={{.58f,-.02f},{.78f,-.06f},{.58f,-.34f},{.88f,-.40f},{.40f,-.56f},{.72f,-.68f},{.40f,-.84f}};
-  for(int i=0;i<7;i++){bulat(B[i][0],B[i][1],0,.145f,.32f,.20f,.13f);bulat(B[i][0],B[i][1],.14f,.15f,.55f,.38f,.25f);}
+  for(int i=0;i<7;i++){bulat(B[i][0],B[i][1],0,.105f,.42f,.28f,.18f);bulat(B[i][0],B[i][1],.10f,.11f,.60f,.42f,.28f);}
   tulis("L1",.58f,.045f,.020f,.94f,.94f,.94f);tulis("SATU-DUA",.58f,-.045f,.009f,.94f,.94f,.94f);
   tri(.78f,.015f,0,.735f,-.075f,0,.825f,-.075f,0,.35f,.85f,.75f);tulis("TEROBOSAN",.78f,-.115f,.009f,.94f,.94f,.94f);
   kotak(.545f,-.305f,.615f,-.295f,.85f,.45f,.75f);kotak(.545f,-.375f,.615f,-.365f,.85f,.45f,.75f);
@@ -448,7 +448,7 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
   else kotak(mx-.006f,my-.01f,mx+.006f,my+.01f,.95f,.80f,.15f);}
  kotak(-.36f,.865f,-.075f,.97f,.95f,.72f,.12f);kotak(-.075f,.855f,.075f,.98f,.96f,.95f,.92f);
  kotak(.075f,.865f,.36f,.97f,.52f,.22f,.78f);
- tulis("KP. DUKU",-.215f,.945f,.016f,.10f,.08f,.05f);tulis("KP. MANGGIS",.215f,.945f,.014f,.96f,.95f,.92f);
+ tulis("KP. DUKU",-.215f,.94f,.013f,.10f,.08f,.05f);tulis("KP. MANGGIS",.215f,.94f,.011f,.96f,.95f,.92f);
  char a0[3],a1[3],sk[8];angka(a0,skor[0]);angka(a1,skor[1]);
  {int n=0;for(char*p=a0;*p;)sk[n++]=*p++;sk[n++]=' ';sk[n++]='-';sk[n++]=' ';for(char*p=a1;*p;)sk[n++]=*p++;sk[n]=0;}
  tulis(sk,0,.955f,.024f,.10f,.08f,.05f);
@@ -465,7 +465,7 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
    float sx=(m.a[0]*X+m.a[4]*Y+m.a[8]*Z+m.a[12])/cw;
    float sy=(m.a[1]*X+m.a[5]*Y+m.a[9]*Z+m.a[13])/cw;
    if(sx<-1||sx>1||sy<-1||sy>1)continue;
-   tulis(NM[i],sx,sy+.035f,.013f,.96f,.85f,.25f);}}
+   tulis(NM[i],sx,sy+.03f,.009f,.96f,.85f,.25f);}}
  if(pesta>0)tulis("GOL!",0,.3f,.09f,.94f,.8f,.1f);
  M I={};I.a[0]=I.a[5]=I.a[10]=I.a[15]=1;glUniformMatrix4fv(uMVP,1,GL_FALSE,I.a);glUniform1f(uDunia,0);
  glVertexAttribPointer(aPos,3,GL_FLOAT,GL_FALSE,24,V.data());
