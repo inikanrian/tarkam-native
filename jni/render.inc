@@ -23,7 +23,7 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  glClearColor(0.55f,0.75f,0.85f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
  glEnable(GL_DEPTH_TEST);V.clear();
  quad(-45,-32,45,32,-0.05f,0.25f,0.55f,0.20f);
- quad(-22,-14,22,14,0,0.55f,0.38f,0.22f);
+ quad(-22,-14,22,14,0,0.76f,0.55f,0.33f);for(int i=0;i<140;i++){float x=-21+42*fabsf(sinf(i*12.9898f));float z=-13+26*fabsf(sinf(i*78.233f));float w=0.4f+0.9f*fabsf(sinf(i*3.7f));quad(x,z,x+w,z+w*0.35f,0.005f,0.42f,0.62f,0.25f);}
  float w=0.15f;
  quad(-22,-14,22,-14+w,0.01f,1,1,1);quad(-22,14-w,22,14,0.01f,1,1,1);
  quad(-22,-14,-22+w,14,0.01f,1,1,1);quad(22-w,-14,22,14,0.01f,1,1,1);
