@@ -58,6 +58,7 @@ tri(x-w/2,y,z-d/2,x-w/2,y,z+d/2,x,y+h,z,r*.85f,g*.85f,b*.85f);tri(x+w/2,y,z+d/2,
 static void bayang(float x,float z,float w,float dx,float dz){
  float cx=x+dx*.3f,cz=z+dz*.3f;for(int i=0;i<10;i++){float a=i*.6283f,b=a+.6283f;
  tri(cx,.004f,cz,cx+cosf(a)*(w+.6f),.004f,cz+sinf(a)*(w+.15f)+cosf(a)*.25f,cx+cosf(b)*(w+.6f),.004f,cz+sinf(b)*(w+.15f)+cosf(b)*.25f,.55f,.34f,.19f);}}
+static void cyl(float,float,float,float,float,float,float,float);
 static void gubuk(float x,float z,float s){
 bx(x,z,4.4f*s,3*s,0,2.0f*s,.88f,.86f,.80f);bx(x,z+1.51f*s,.9f*s,0.05f,0,1.45f*s,.35f,.22f,.12f);
 bx(x-1.35f*s,z+1.51f*s,.75f*s,.05f,.95f*s,1.6f*s,.20f,.28f,.34f);
