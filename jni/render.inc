@@ -2,12 +2,7 @@
 #include <cmath>
 static GLuint prog=0; static GLint aPos,aCol,uMVP;
 static const char* VS="attribute vec3 p;attribute vec3 c;varying vec3 v;varying vec3 wp;uniform mat4 m;void main(){v=c;wp=p;gl_Position=m*vec4(p,1.0);}";
-static const char* FS="precision mediump float;varying vec3 v;varying vec3 wp;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=v;float n=h(floor(wp.xz*6.0))*0.16+h(floor(wp.xz*1.5))*0.12+h(floor(wp.xz*0.35))*0.10;c*=0.82+n;
-float sp=h(floor(wp.xz*14.0));
-if(wp.y<0.02&&abs(wp.x)<22.0&&abs(wp.z)<14.0&&v.r>0.6&&v.g<0.7&&sp>0.86)c=mix(c,vec3(0.30,0.52,0.20),0.75);
-if(wp.y<0.02&&v.g>v.r&&sp>0.90)c=mix(c,vec3(0.55,0.42,0.25),0.6);
-if(v.r>0.95&&v.g>0.95)c*=0.92+sp*0.08;
-gl_FragColor=vec4(c,1.0);}";
+static const char* FS="precision mediump float;varying vec3 v;varying vec3 wp;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=v;float n=h(floor(wp.xz*6.0))*0.16+h(floor(wp.xz*1.5))*0.12+h(floor(wp.xz*0.35))*0.10;c*=0.82+n;float sp=h(floor(wp.xz*14.0));if(wp.y<0.02&&abs(wp.x)<22.0&&abs(wp.z)<14.0&&v.r>0.6&&v.g<0.7&&sp>0.86)c=mix(c,vec3(0.30,0.52,0.20),0.75);if(wp.y<0.02&&v.g>v.r&&sp>0.90)c=mix(c,vec3(0.55,0.42,0.25),0.6);if(v.r>0.95&&v.g>0.95)c*=0.92+sp*0.08;gl_FragColor=vec4(c,1.0);}";
 static GLuint sh(GLenum t,const char*src){GLuint x=glCreateShader(t);glShaderSource(x,1,&src,0);glCompileShader(x);return x;}
 static void init_shader(){prog=glCreateProgram();glAttachShader(prog,sh(GL_VERTEX_SHADER,VS));glAttachShader(prog,sh(GL_FRAGMENT_SHADER,FS));glLinkProgram(prog);aPos=glGetAttribLocation(prog,"p");aCol=glGetAttribLocation(prog,"c");uMVP=glGetUniformLocation(prog,"m");}
 struct M{float a[16];};
@@ -46,7 +41,7 @@ static void bambu(float x,float z){
 for(int i=0;i<7;i++){float dx=(i%3-1)*.5f,dz=(i/3)*.5f-.5f;float h=4.5f+(i%3);
 bx(x+dx,z+dz,.14f,.14f,0,h,.55f,.7f,.35f);
 tri(x+dx,h,z+dz,x+dx-.8f,h-.7f,z+dz,x+dx+.8f,h-.7f,z+dz,.25f,.6f,.25f);}}
-static void orang2(float x,float z,float r,float g,float b,int duduk){
+static void orang_lama(float x,float z,float r,float g,float b,int duduk){
 float y=duduk?0.45f:0;bx(x-.13f,z,.18f,.18f,0,y+.45f,.2f,.2f,.35f);bx(x+.13f,z,.18f,.18f,0,y+.45f,.2f,.2f,.35f);
 bx(x,z,.5f,.3f,y+.45f,y+1.05f,r,g,b);bx(x,z,.34f,.34f,y+1.05f,y+1.42f,.85f,.62f,.45f);
 bx(x,z,.36f,.36f,y+1.32f,y+1.45f,.1f,.08f,.06f);
