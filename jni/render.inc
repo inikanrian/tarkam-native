@@ -19,7 +19,7 @@ static void tri(float x1,float y1,float z1,float x2,float y2,float z2,float x3,f
  float p[9]={x1,y1,z1,x2,y2,z2,x3,y3,z3};for(int i=0;i<3;i++){V.push_back(p[i*3]);V.push_back(p[i*3+1]);V.push_back(p[i*3+2]);V.push_back(r);V.push_back(g);V.push_back(b);}}
 static void quad(float x1,float z1,float x2,float z2,float y,float r,float g,float b){
  tri(x1,y,z1,x2,y,z1,x2,y,z2,r,g,b);tri(x1,y,z1,x2,y,z2,x1,y,z2,r,g,b);}
-static void draw(){
+static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,surf,EGL_HEIGHT,&H);glViewport(0,0,W,H);
  glClearColor(0.55f,0.75f,0.85f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
  glEnable(GL_DEPTH_TEST);V.clear();
  quad(-45,-32,45,32,-0.05f,0.25f,0.55f,0.20f);
