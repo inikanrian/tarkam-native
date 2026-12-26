@@ -44,7 +44,7 @@ static void on_cmd(android_app* app,int32_t cmd){
     }
 }
 void android_main(android_app* app){
-    app->onAppCmd=on_cmd;
+    app->onAppCmd=on_cmd; app->onInputEvent=on_input;
     while(1){
         int ev; android_poll_source* src;
         while(ALooper_pollOnce(ready?0:-1,0,&ev,(void**)&src)>=0){

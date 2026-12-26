@@ -1,5 +1,6 @@
 #include <vector>
 #include <cmath>
+#include <ctime>
 static GLuint prog=0; static GLint aPos,aCol,uMVP;
 static const char* VS="attribute vec3 p;attribute vec3 c;varying vec3 v;varying vec3 wp;uniform mat4 m;void main(){v=c;wp=p;gl_Position=m*vec4(p,1.0);}";
 static const char* FS=
@@ -110,24 +111,60 @@ static void pohon(float x,float z,float s){
  bola(x,2.8f*s,z,1.5f*s,.16f,.42f,.14f);
  bola(x+.9f*s,2.4f*s,z+.5f*s,1.0f*s,.24f,.54f,.17f);
  bola(x-.8f*s,3.3f*s,z+.3f*s,1.0f*s,.30f,.60f,.19f);}
+static float plx=-3,plz=3,fx=1,fz=0,blx=0,blz=0,vx=0,vz=0,camx=0,camz=0,jeda=0;
+static int joyId=-1,tendang=0;static float ox=0,oy=0,jx=0,jy=0;
+static int32_t on_input(android_app*,AInputEvent* e){
+ if(AInputEvent_getType(e)!=AINPUT_EVENT_TYPE_MOTION)return 0;
+ int act=AMotionEvent_getAction(e),m=act&AMOTION_EVENT_ACTION_MASK;
+ int idx=(act&AMOTION_EVENT_ACTION_POINTER_INDEX_MASK)>>AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT;
+ if(m==AMOTION_EVENT_ACTION_DOWN||m==AMOTION_EVENT_ACTION_POINTER_DOWN){
+  float x=AMotionEvent_getX(e,idx),y=AMotionEvent_getY(e,idx);
+  if(x<W*0.5f){if(joyId<0){joyId=AMotionEvent_getPointerId(e,idx);ox=x;oy=y;jx=jy=0;}}else tendang=1;}
+ else if(m==AMOTION_EVENT_ACTION_MOVE){
+  for(int i=0;i<(int)AMotionEvent_getPointerCount(e);i++)if(AMotionEvent_getPointerId(e,i)==joyId){
+   float r=H*0.14f;jx=(AMotionEvent_getX(e,i)-ox)/r;jy=(AMotionEvent_getY(e,i)-oy)/r;
+   float l=sqrtf(jx*jx+jy*jy);if(l>1){jx/=l;jy/=l;}}}
+ else if(m==AMOTION_EVENT_ACTION_UP||m==AMOTION_EVENT_ACTION_CANCEL){joyId=-1;jx=jy=0;}
+ else if(m==AMOTION_EVENT_ACTION_POINTER_UP&&AMotionEvent_getPointerId(e,idx)==joyId){joyId=-1;jx=jy=0;}
+ return 1;}
+static float batas(float v,float a,float b){return v<a?a:v>b?b:v;}
+static void update(){
+ static double lalu=0;timespec ts;clock_gettime(CLOCK_MONOTONIC,&ts);
+ double kini=ts.tv_sec+ts.tv_nsec*1e-9;float dt=lalu>0?(float)(kini-lalu):0;lalu=kini;if(dt>0.05f)dt=0.05f;
+ float l=sqrtf(jx*jx+jy*jy);if(l>0.15f){fx=jx/l;fz=jy/l;plx=batas(plx+jx*9*dt,-35,35);plz=batas(plz+jy*9*dt,-13.5f,13.5f);}
+ jeda-=dt;float dx=blx-plx,dz=blz-plz,d=sqrtf(dx*dx+dz*dz);
+ if(tendang){if(d<1.8f){vx=fx*24;vz=fz*24;jeda=0.35f;}tendang=0;}
+ if(jeda<=0&&d<0.9f&&l>0.15f){vx=(plx+fx*1.0f-blx)*6+jx*9;vz=(plz+fz*1.0f-blz)*6+jy*9;}
+ blx+=vx*dt;blz+=vz*dt;float g=1.0f-1.6f*dt;vx*=g;vz*=g;
+ if(fabsf(blz)>12.8f){blz=batas(blz,-12.8f,12.8f);vz=-vz*0.6f;}
+ if(fabsf(blx)>33.8f){if(fabsf(blz)<3){if(fabsf(blx)>35.0f){blx=blz=vx=vz=0;plx=-3;plz=0;fx=1;fz=0;}}
+  else{blx=batas(blx,-33.8f,33.8f);vx=-vx*0.6f;}}
+ float k=batas(dt*4,0,1);camx+=(batas(blx,-20,20)-camx)*k;camz+=(blz*0.4f-camz)*k;}
+static void lingkar(float cx,float cy,float r0,float r1,float c){
+ float a=(float)H/W;for(int i=0;i<24;i++){float p=i*6.2831f/24,q=(i+1)*6.2831f/24;
+ float x1=cosf(p),y1=sinf(p),x2=cosf(q),y2=sinf(q);
+ tri(cx+x1*r0*a,cy+y1*r0,0,cx+x1*r1*a,cy+y1*r1,0,cx+x2*r1*a,cy+y2*r1,0,c,c,c*.9f);
+ tri(cx+x1*r0*a,cy+y1*r0,0,cx+x2*r1*a,cy+y2*r1,0,cx+x2*r0*a,cy+y2*r0,0,c,c,c*.9f);}}
 static void scene(){
 for(int i=0;i<24;i++)pohon(-46+i*4.0f,-24.0f-(i%3)*2.2f,1.1f+(i%4)*.15f);
 for(int i=0;i<10;i++){float z=-20+i*4.2f;pohon(-38.0f-(i%3)*2,z,1.0f+(i%3)*.2f);pohon(38.0f+(i%3)*2,z,1.0f+(i%2)*.3f);pohon(-45.0f,z+2,1.3f);pohon(45.0f,z+2,1.3f);}
 gubuk(-16,-19,1);gubuk(-6,-20,1.15f);gubuk(5,-19,1);gubuk(15,-20,1.1f);gubuk(-25,-17,.9f);gubuk(25,-17,.9f);
 pisang(-21,-16,1.7f);pisang(-11,-17,1.9f);pisang(0,-17,1.7f);pisang(10,-16,1.9f);pisang(20,-16,1.7f);
-pisang(-26,-6,1);pisang(26,-6,1);pisang(-26,8,1);pisang(26,8,1);
-bambu(-24,-14);bambu(24,-14);bambu(-13,-18);bambu(13,-18);bambu(-27,2);bambu(27,2);
+pisang(-37,-8,1);pisang(37,-8,1);pisang(-37,9,1);pisang(37,9,1);
+bambu(-35,-15);bambu(35,-15);bambu(-13,-18);bambu(13,-18);bambu(-38,2);bambu(38,2);
 jemuran(-9,-16.5f);jemuran(9,-16.5f);bendera(-18,-15.5f);bendera(0,-15.5f);bendera(18,-15.5f);
 gawang(-34);gawang(34);
 for(int i=0;i<18;i++){float x=-20+i*2.35f;float c[5][3]={{.9f,.3f,.3f},{.3f,.5f,.9f},{.95f,.85f,.3f},{.4f,.8f,.4f},{.95f,.95f,.95f}};
 orang2(x,-15.2f-(i%2)*.7f,c[i%5][0],c[i%5][1],c[i%5][2],1);}
 for(int i=0;i<10;i++){float c[5][3]={{.9f,.3f,.3f},{.3f,.5f,.9f},{.95f,.85f,.3f},{.4f,.8f,.4f},{.95f,.95f,.95f}};
-orang2(-24.5f,-10+i*2.1f,c[i%5][0],c[i%5][1],c[i%5][2],1);
-orang2(24.5f,-10+i*2.1f,c[(i+2)%5][0],c[(i+2)%5][1],c[(i+2)%5][2],1);}
-orang2(-20,0,.2f,.6f,.9f,0);orang2(-8,-4,.95f,.8f,.15f,0);orang2(-3,3,.95f,.8f,.15f,0);
+orang2(-36.0f,-10+i*2.1f,c[i%5][0],c[i%5][1],c[i%5][2],1);
+orang2(36.0f,-10+i*2.1f,c[(i+2)%5][0],c[(i+2)%5][1],c[(i+2)%5][2],1);}
+orang2(-20,0,.2f,.6f,.9f,0);orang2(-8,-4,.95f,.8f,.15f,0);orang2(plx,plz,.95f,.8f,.15f,0);
 orang2(4,-3,.95f,.8f,.15f,0);orang2(10,4,.95f,.8f,.15f,0);orang2(-1,-1,.55f,.3f,.85f,0);
 orang2(6,1,.55f,.3f,.85f,0);orang2(12,-4,.55f,.3f,.85f,0);orang2(18,2,.55f,.3f,.85f,0);orang2(20,0,.9f,.4f,.2f,0);
-bx(0,0,.32f,.32f,0,.32f,.95f,.95f,.95f);}
+bola(blx,.25f,blz,.25f,.94f,.94f,.94f);
+for(int i=0;i<20;i++){float a=i*.31416f,b=(i+1)*.31416f;
+tri(plx+cosf(a)*.6f,.02f,plz+sinf(a)*.6f,plx+cosf(a)*.8f,.02f,plz+sinf(a)*.8f,plx+cosf(b)*.8f,.02f,plz+sinf(b)*.8f,.94f,.85f,.1f);}}
 static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,surf,EGL_HEIGHT,&H);glViewport(0,0,W,H);
  glClearColor(0.25f,0.45f,0.18f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
  glEnable(GL_DEPTH_TEST);V.clear();
@@ -140,11 +177,19 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  quad(-34,-7.5f,-24,-7.5f+w,0.01f,1,1,1);quad(-34,7.5f-w,-24,7.5f,0.01f,1,1,1);quad(-24-w/2,-7.5f,-24+w/2,7.5f,0.01f,1,1,1);quad(24,7.5f-w,34,7.5f,0.01f,1,1,1);quad(24,-7.5f,34,-7.5f+w,0.01f,1,1,1);quad(24-w/2,-7.5f,24+w/2,7.5f,0.01f,1,1,1);for(int i=0;i<40;i++){float a1=i*6.2831f/40,a2=(i+1)*6.2831f/40;
   tri(cosf(a1)*7.5f,0.01f,sinf(a1)*7.5f,cosf(a2)*7.5f,0.01f,sinf(a2)*7.5f,cosf(a2)*7.8f,0.01f,sinf(a2)*7.8f,1,1,1);
   tri(cosf(a1)*7.5f,0.01f,sinf(a1)*7.5f,cosf(a2)*7.8f,0.01f,sinf(a2)*7.8f,cosf(a1)*7.8f,0.01f,sinf(a1)*7.8f,1,1,1);}
- scene();glUseProgram(prog);
- static float t=0;t+=0.004f;float px=15.0f*sinf(t);
- M m=mul(persp(0.70f,(float)W/H,3.0f,150),look(px,19,22,px,0,-1));
+ update();scene();glUseProgram(prog);
+
+ M m=mul(persp(0.70f,(float)W/H,3.0f,150),look(camx,19,22+camz,camx,0,-1+camz));
  glUniformMatrix4fv(uMVP,1,GL_FALSE,m.a);
  glEnableVertexAttribArray(aPos);glEnableVertexAttribArray(aCol);
+ glVertexAttribPointer(aPos,3,GL_FLOAT,GL_FALSE,24,V.data());
+ glVertexAttribPointer(aCol,3,GL_FLOAT,GL_FALSE,24,V.data()+3);
+ glDrawArrays(GL_TRIANGLES,0,V.size()/6);
+ V.clear();glDisable(GL_DEPTH_TEST);
+ float cx=joyId<0?-0.75f:ox/W*2-1,cy=joyId<0?-0.55f:1-oy/H*2;
+ lingkar(cx,cy,.27f,.29f,.9f);lingkar(cx+jx*.28f*H/W,cy-jy*.28f,0,.11f,.9f);
+ lingkar(0.78f,-0.55f,0,.15f,.85f);
+ M I={};I.a[0]=I.a[5]=I.a[10]=I.a[15]=1;glUniformMatrix4fv(uMVP,1,GL_FALSE,I.a);
  glVertexAttribPointer(aPos,3,GL_FLOAT,GL_FALSE,24,V.data());
  glVertexAttribPointer(aCol,3,GL_FLOAT,GL_FALSE,24,V.data()+3);
  glDrawArrays(GL_TRIANGLES,0,V.size()/6);
