@@ -9,7 +9,7 @@ static const char* FS=
 "float h(vec2 q){vec3 p=fract(vec3(q.xyx)*0.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}"
 "float nz(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}"
 "uniform float dunia;"
-"float fb(vec2 q){return nz(q)*0.5+nz(q*2.1)*0.28+nz(q*4.3)*0.14+nz(q*8.7)*0.08;}"
+"float fb(vec2 q){return nz(q)*0.65+nz(q*2.3)*0.35;}"
 "void main(){vec3 c=v;"
 "if(dunia>0.5){"
 "vec2 q=wp.xz+vec2(wp.y*0.7,wp.y*0.3);"
@@ -220,7 +220,7 @@ static bool khusus(int i,float dt){
  return false;}
 static void update(){
  static double lalu=0;timespec ts;clock_gettime(CLOCK_MONOTONIC,&ts);
- double kini=ts.tv_sec+ts.tv_nsec*1e-9;float dt=lalu>0?(float)(kini-lalu):0;lalu=kini;if(dt>0.05f)dt=0.05f;
+ double kini=ts.tv_sec+ts.tv_nsec*1e-9;float dt=lalu>0?(float)(kini-lalu):0;lalu=kini;if(dt>0.033f)dt=0.033f;
  if(!siap){kickoff();siap=1;}
  if(pesta>0){pesta-=dt;mauOper=mauTembak=mauTekel=0;for(int i=0;i<12;i++){pm[i].ph+=dt*9;pm[i].sx=pm[i].sz=pm[i].tendang=0;}if(pesta<=0)kickoff();return;}
  sisa-=dt;if(sisa<=0){sisa=180;skor[0]=skor[1]=0;kickoff();}
@@ -277,7 +277,7 @@ static void update(){
  if(fabsf(blz)>12.8f){blz=batas(blz,-12.8f,12.8f);vz=-vz*0.6f;}
  if(fabsf(blx)>33.9f){if(fabsf(blz)<2.9f){if(fabsf(blx)>34.5f){cetak=blx>0?0:1;skor[cetak]++;pesta=2.0f;pemilik=-1;vx=vz=0;}}
   else{blx=batas(blx,-33.9f,33.9f);vx=-vx*0.6f;}}
- float k=batas(dt*4,0,1);camx+=(batas(blx,-21,21)-camx)*k;camz+=(blz*0.4f-camz)*k;}
+ float k=batas(dt*2.5f,0,1);camx+=(batas(blx,-21,21)-camx)*k;camz+=(blz*0.4f-camz)*k;}
 static void pemain(const P&p){
  float r=.96f,g=.78f,b=.10f;if(p.tim){r=.52f;g=.20f;b=.80f;}
  if(p.gk){r=p.tim?.90f:.15f;g=p.tim?.25f:.60f;b=p.tim?.25f:.92f;}
@@ -416,7 +416,7 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  if(!vboTetap)buat_tetap();
  V.clear();update();scene();glUseProgram(prog);glUniform1f(uDunia,1);
 
- M m=mul(persp(0.70f,(float)W/H,1.0f,150),look(camx*0.85f,9.5f,24+camz,camx,0,-4.0f+camz));
+ M m=mul(persp(0.82f,(float)W/H,1.0f,150),look(camx*0.85f,7.5f,20+camz,camx,0,-5.0f+camz));
  glUniformMatrix4fv(uMVP,1,GL_FALSE,m.a);
  glEnableVertexAttribArray(aPos);glEnableVertexAttribArray(aCol);
  glBindBuffer(GL_ARRAY_BUFFER,vboTetap);
@@ -429,10 +429,10 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  glDrawArrays(GL_TRIANGLES,0,V.size()/6);
  V.clear();glDisable(GL_DEPTH_TEST);
  float cx=joyId<0?-0.78f:ox/W*2-1,cy=joyId<0?-0.55f:1-oy/H*2;
- bulat(cx,cy,0,.20f,.45f,.33f,.22f);bulat(cx,cy,.19f,.21f,.85f,.80f,.72f);
+ bulat(cx,cy,0,.24f,.56f,.41f,.27f);bulat(cx,cy,.23f,.245f,.85f,.80f,.72f);
  bulat(cx+jx*.26f*H/W,cy-jy*.26f,0,.075f,.78f,.72f,.64f);
  {const float B[7][2]={{.58f,-.02f},{.78f,-.06f},{.58f,-.34f},{.88f,-.40f},{.40f,-.56f},{.72f,-.68f},{.40f,-.84f}};
-  for(int i=0;i<7;i++){bulat(B[i][0],B[i][1],0,.105f,.42f,.28f,.18f);bulat(B[i][0],B[i][1],.10f,.11f,.60f,.42f,.28f);}
+  for(int i=0;i<7;i++){bulat(B[i][0],B[i][1],0,.13f,.56f,.41f,.27f);bulat(B[i][0],B[i][1],.125f,.132f,.66f,.50f,.34f);}
   tulis("L1",.58f,.045f,.020f,.94f,.94f,.94f);tulis("SATU-DUA",.58f,-.045f,.009f,.94f,.94f,.94f);
   tri(.78f,.015f,0,.735f,-.075f,0,.825f,-.075f,0,.35f,.85f,.75f);tulis("TEROBOSAN",.78f,-.115f,.009f,.94f,.94f,.94f);
   kotak(.545f,-.305f,.615f,-.295f,.85f,.45f,.75f);kotak(.545f,-.375f,.615f,-.365f,.85f,.45f,.75f);
