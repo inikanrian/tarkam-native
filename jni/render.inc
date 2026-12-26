@@ -51,16 +51,17 @@ static void bayang(float x,float z,float w,float dx,float dz){
  float cx=x+dx*.3f,cz=z+dz*.3f;for(int i=0;i<10;i++){float a=i*.6283f,b=a+.6283f;
  tri(cx,.004f,cz,cx+cosf(a)*(w+.6f),.004f,cz+sinf(a)*(w+.15f)+cosf(a)*.25f,cx+cosf(b)*(w+.6f),.004f,cz+sinf(b)*(w+.15f)+cosf(b)*.25f,.55f,.34f,.19f);}}
 static void gubuk(float x,float z,float s){
-bx(x,z,4*s,3*s,0,1.8*s,.72f,.58f,.38f);bx(x,z+1.51f*s,1*s,0.05f,0,1.3*s,.35f,.22f,.12f);
-bx(x-1.2f*s,z+1.51f*s,.7f*s,.05f,.9f*s,1.5f*s,.25f,.3f,.35f);bx(x+1.2f*s,z+1.51f*s,.7f*s,.05f,.9f*s,1.5f*s,.25f,.3f,.35f);
-roof(x,z,5*s,4*s,1.8f*s,1.4f*s,.55f,.42f,.22f);}
+bx(x,z,4.4f*s,3*s,0,2.0f*s,.88f,.86f,.80f);bx(x,z+1.51f*s,.9f*s,0.05f,0,1.45f*s,.35f,.22f,.12f);
+bx(x-1.35f*s,z+1.51f*s,.75f*s,.05f,.95f*s,1.6f*s,.20f,.28f,.34f);
+bx(x+1.35f*s,z+1.51f*s,.75f*s,.05f,.95f*s,1.6f*s,.20f,.28f,.34f);
+roof(x,z,5.4f*s,4.2f*s,2.0f*s,1.5f*s,.78f,.30f,.16f);}
 static void pisang(float x,float z,float s){
-bx(x,z,.25f*s,.25f*s,0,2.6f*s,.45f,.6f,.3f);
+cyl(x,z,.14f*s,0,2.6f*s,.45f,.6f,.3f);
 for(int i=0;i<7;i++){float a=i*0.9f;float dx=cosf(a)*1.6f*s,dz=sinf(a)*1.6f*s;
 tri(x,2.6f*s,z,x+dx,3.1f*s,z+dz,x+dx*1.2f,2.2f*s,z+dz*1.2f,.2f,.65f,.25f);}}
 static void bambu(float x,float z){
 for(int i=0;i<7;i++){float dx=(i%3-1)*.5f,dz=(i/3)*.5f-.5f;float h=4.5f+(i%3);
-bx(x+dx,z+dz,.14f,.14f,0,h,.55f,.7f,.35f);
+cyl(x+dx,z+dz,.07f,0,h,.55f,.7f,.35f);
 tri(x+dx,h,z+dz,x+dx-.8f,h-.7f,z+dz,x+dx+.8f,h-.7f,z+dz,.25f,.6f,.25f);}}
 static void orang_lama(float x,float z,float r,float g,float b,int duduk){
 float y=duduk?0.45f:0;bx(x-.13f,z,.18f,.18f,0,y+.45f,.2f,.2f,.35f);bx(x+.13f,z,.18f,.18f,0,y+.45f,.2f,.2f,.35f);
@@ -68,7 +69,7 @@ bx(x,z,.5f,.3f,y+.45f,y+1.05f,r,g,b);bx(x,z,.34f,.34f,y+1.05f,y+1.42f,.85f,.62f,
 bx(x,z,.36f,.36f,y+1.32f,y+1.45f,.1f,.08f,.06f);
 quad(x-.45f,z-.2f,x+.7f,z+.45f,0.012f,.45f,.33f,.2f);}
 static void cyl(float x,float z,float rad,float y0,float y1,float r,float g,float b){
-for(int i=0;i<10;i++){float a1=i*.6283f,a2=(i+1)*.6283f;
+for(int i=0;i<16;i++){float a1=i*.3927f,a2=(i+1)*.3927f;
 float x1=x+cosf(a1)*rad,z1=z+sinf(a1)*rad,x2=x+cosf(a2)*rad,z2=z+sinf(a2)*rad;
 float s=.82f+.18f*cosf(a1);
 tri(x1,y0,z1,x2,y0,z2,x2,y1,z2,r*s,g*s,b*s);tri(x1,y0,z1,x2,y1,z2,x1,y1,z1,r*s,g*s,b*s);
@@ -76,7 +77,7 @@ tri(x,y1,z,x1,y1,z1,x2,y1,z2,r,g,b);}}
 static void vt(float x,float y,float z,float r,float g,float b,float t){
  V.push_back(x);V.push_back(y);V.push_back(z);V.push_back(r*t);V.push_back(g*t);V.push_back(b*t);}
 static void bola(float x,float y,float z,float rad,float r,float g,float b){
- int ns=rad>=0.25f?10:6,nt=rad>=0.25f?6:4;float da=6.2832f/ns,dt=3.1416f/nt;
+ int ns=rad>=0.25f?16:10,nt=rad>=0.25f?10:6;float da=6.2832f/ns,dt=3.1416f/nt;
  for(int i=0;i<ns;i++)for(int j=0;j<nt;j++){
   static const int U[6]={0,1,1,0,1,0},W_[6]={0,0,1,0,1,1};
   for(int k=0;k<6;k++){float a=(i+U[k])*da,t=-1.5708f+(j+W_[k])*dt;
@@ -125,12 +126,11 @@ for(int i=0;i<=12;i++)bx(x+d,-3+i*.5f,.03f,.03f,0,.68f,.85f,.85f,.85f);
 for(int i=1;i<=3;i++)bx(x+d,0,.03f,6.0f,i*.22f,i*.22f+.03f,.85f,.85f,.85f);
 for(int i=0;i<=12;i++){float z=-3+i*.5f;tri(x,1.95f,z-.02f,x,1.95f,z+.02f,x+d,.68f,z,.85f,.85f,.85f);}}
 static void pohon(float x,float z,float s){
- bx(x,z,.3f*s,.3f*s,0,2.2f*s,.38f,.26f,.15f);
- bola(x,2.8f*s,z,1.5f*s,.16f,.42f,.14f);
- bola(x+.9f*s,2.4f*s,z+.5f*s,1.0f*s,.24f,.54f,.17f);
- bola(x-.8f*s,3.3f*s,z+.3f*s,1.0f*s,.30f,.60f,.19f);
- bola(x+.2f*s,3.9f*s,z,.9f*s,.38f,.68f,.20f);
- for(int i=0;i<8;i++){float a=i*.785f,b=a+.785f;tri(x+1,-.04f,z+1,x+1+cosf(a)*2.2f*s,-.04f,z+1+sinf(a)*1.6f*s,x+1+cosf(b)*2.2f*s,-.04f,z+1+sinf(b)*1.6f*s,.17f,.36f,.10f);}}
+ cyl(x,z,.16f*s,0,2.6f*s,.36f,.25f,.15f);cyl(x+.25f*s,z,.10f*s,1.6f*s,3.0f*s,.36f,.25f,.15f);
+ for(int i=0;i<9;i++){float a=i*2.399f,r=(i%3)*.75f*s;
+  bola(x+cosf(a)*r,(3.0f+(i%4)*.42f)*s,z+sinf(a)*r*.7f,(1.05f-(i%3)*.16f)*s,.15f+(i%4)*.05f,.40f+(i%4)*.07f,.13f+(i%3)*.03f);}
+ for(int i=0;i<12;i++){float a=i*.5236f,b=a+.5236f;
+  tri(x+.8f,-.03f,z+.8f,x+.8f+cosf(a)*2.4f*s,-.03f,z+.8f+sinf(a)*1.7f*s,x+.8f+cosf(b)*2.4f*s,-.03f,z+.8f+sinf(b)*1.7f*s,.16f,.34f,.10f);}}
 static void warung(float x,float z){
  bx(x,z,5,2.5f,0,2.4f,.55f,.75f,.78f);bx(x,z+1.6f,5,.5f,0,.9f,.55f,.35f,.18f);roof(x,z,6,3.6f,2.4f,1.3f,.85f,.38f,.18f);
  for(int i=0;i<10;i++){float a=x-2.5f+i*.5f,c=i%2?.95f:.1f,g=i%2?.95f:.55f;
@@ -362,6 +362,13 @@ static void bulat(float cx,float cy,float r0,float r1,float r,float g,float b){
 static void buat_tetap(){V.clear();
  quad(-60,-40,60,32,-0.05f,0.30f,0.58f,0.18f);
  quad(-34,-13,34,13,0,0.74f,0.54f,0.34f);
+ for(int i=0;i<260;i++){float px=-33+((i*37)%660)/10.0f,pz=-12.5f+((i*53)%250)/10.0f;
+  float rr=.5f+((i*29)%10)*.16f;int gr=(i%4==0);
+  for(int k=0;k<8;k++){float a=k*.785f,b=a+.785f;
+   tri(px,.006f,pz,px+cosf(a)*rr,.006f,pz+sinf(a)*rr*.55f,px+cosf(b)*rr,.006f,pz+sinf(b)*rr*.55f,gr?.34f:.66f,gr?.58f:.47f,gr?.20f:.29f);}}
+ for(int k=0;k<40;k++){float a=k*.1571f,b=a+.1571f;
+  tri(cosf(a)*5.6f,.012f,sinf(a)*5.6f,cosf(a)*5.85f,.012f,sinf(a)*5.85f,cosf(b)*5.85f,.012f,sinf(b)*5.85f,1,1,1);
+  tri(cosf(a)*5.6f,.012f,sinf(a)*5.6f,cosf(b)*5.85f,.012f,sinf(b)*5.85f,cosf(b)*5.6f,.012f,sinf(b)*5.6f,1,1,1);}
  float w=0.15f;for(int s=-1;s<=1;s+=2){float a=s*34.0f,b=s*29.5f;quad(fminf(a,b),-4.5f,fmaxf(a,b),-4.5f+w,0.01f,1,1,1);quad(fminf(a,b),4.5f-w,fmaxf(a,b),4.5f,0.01f,1,1,1);quad(b-w/2,-4.5f,b+w/2,4.5f,0.01f,1,1,1);}
  quad(-34,-13,34,-13+w,0.01f,1,1,1);quad(-34,13-w,34,13,0.01f,1,1,1);
  quad(-34,-13,-34+w,13,0.01f,1,1,1);quad(34-w,-13,34,13,0.01f,1,1,1);
@@ -390,10 +397,10 @@ glBindBuffer(GL_ARRAY_BUFFER,0);V.clear();}
 static void scene(){
 for(int i=0;i<12;i++){size_t n0=V.size();pemain(pm[i]);
  float t=0.60f+((i*7)%3)*.03f;for(size_t j=n0;j<V.size();j+=6){if(V[j+1]<.01f)continue;V[j]=pm[i].x+(V[j]-pm[i].x)*t;V[j+1]*=t;V[j+2]=pm[i].z+(V[j+2]-pm[i].z)*t;}
- pose(n0,pm[i]);}
+ pose(n0,pm[i]);if(jarak(pm[i].sx,pm[i].sz)>2.5f)bola(pm[i].x-pm[i].fx*.4f,.16f,pm[i].z-pm[i].fz*.4f,.22f,.80f,.63f,.42f);}
 for(int i=0;i<16;i++){float q=i*.3927f,w=(i+1)*.3927f;
  tri(blx,.015f,blz,blx+cosf(q)*.55f,.015f,blz+sinf(q)*.55f,blx+cosf(w)*.55f,.015f,blz+sinf(w)*.55f,.16f,.11f,.07f);}
-bola(blx,bly+.06f,blz,.40f,.94f,.94f,.94f);
+bola(blx,bly+.06f,blz,.34f,.94f,.94f,.94f);
 {P&a=pm[aktif];for(int i=0;i<20;i++){float q=i*.31416f,w=(i+1)*.31416f;
 tri(a.x+cosf(q)*.50f,.02f,a.z+sinf(q)*.50f,a.x+cosf(q)*.68f,.02f,a.z+sinf(q)*.68f,a.x+cosf(w)*.68f,.02f,a.z+sinf(w)*.68f,.94f,.85f,.1f);}
 tri(a.x-.22f,2.35f,a.z,a.x+.22f,2.35f,a.z,a.x,2.0f,a.z,.94f,.85f,.1f);}
@@ -404,7 +411,7 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  if(!vboTetap)buat_tetap();
  V.clear();update();scene();glUseProgram(prog);glUniform1f(uDunia,1);
 
- M m=mul(persp(0.70f,(float)W/H,1.0f,150),look(camx*0.85f,12.5f,34+camz,camx,0,-1.0f+camz));
+ M m=mul(persp(0.70f,(float)W/H,1.0f,150),look(camx*0.85f,15.5f,31+camz,camx,0,-2.0f+camz));
  glUniformMatrix4fv(uMVP,1,GL_FALSE,m.a);
  glEnableVertexAttribArray(aPos);glEnableVertexAttribArray(aCol);
  glBindBuffer(GL_ARRAY_BUFFER,vboTetap);
@@ -417,17 +424,18 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  glDrawArrays(GL_TRIANGLES,0,V.size()/6);
  V.clear();glDisable(GL_DEPTH_TEST);
  float cx=joyId<0?-0.78f:ox/W*2-1,cy=joyId<0?-0.55f:1-oy/H*2;
- bulat(cx,cy,.26f,.285f,.85f,.85f,.80f);bulat(cx+jx*.26f*H/W,cy-jy*.26f,0,.10f,.75f,.75f,.70f);
+ bulat(cx,cy,0,.27f,.45f,.33f,.22f);bulat(cx,cy,.26f,.285f,.85f,.80f,.72f);
+ bulat(cx+jx*.26f*H/W,cy-jy*.26f,0,.10f,.78f,.72f,.64f);
  {const float B[7][2]={{.58f,-.02f},{.78f,-.06f},{.58f,-.34f},{.88f,-.40f},{.40f,-.56f},{.72f,-.68f},{.40f,-.84f}};
   for(int i=0;i<7;i++){bulat(B[i][0],B[i][1],0,.145f,.32f,.20f,.13f);bulat(B[i][0],B[i][1],.14f,.15f,.55f,.38f,.25f);}
-  tulis("L1",.58f,.045f,.020f,.94f,.94f,.94f);tulis("GANTI",.58f,-.045f,.010f,.94f,.94f,.94f);
-  tri(.78f,.015f,0,.735f,-.075f,0,.825f,-.075f,0,.35f,.85f,.75f);tulis("KIPER",.78f,-.115f,.010f,.94f,.94f,.94f);
+  tulis("L1",.58f,.045f,.020f,.94f,.94f,.94f);tulis("SATU-DUA",.58f,-.045f,.009f,.94f,.94f,.94f);
+  tri(.78f,.015f,0,.735f,-.075f,0,.825f,-.075f,0,.35f,.85f,.75f);tulis("TEROBOSAN",.78f,-.115f,.009f,.94f,.94f,.94f);
   kotak(.545f,-.305f,.615f,-.295f,.85f,.45f,.75f);kotak(.545f,-.375f,.615f,-.365f,.85f,.45f,.75f);
   kotak(.545f,-.375f,.553f,-.295f,.85f,.45f,.75f);kotak(.607f,-.375f,.615f,-.295f,.85f,.45f,.75f);
-  tulis("BANTUAN",.58f,-.415f,.010f,.94f,.94f,.94f);
-  bulat(.88f,-.40f,.045f,.06f,.94f,.45f,.40f);tulis("SLIDING",.88f,-.475f,.010f,.94f,.94f,.94f);
-  tulis("R2",.40f,-.495f,.020f,.94f,.94f,.94f);tulis("JAGA",.40f,-.585f,.010f,.94f,.94f,.94f);
-  tulis("X",.72f,-.625f,.028f,.45f,.75f,.94f);tulis("TEKAN",.72f,-.755f,.010f,.94f,.94f,.94f);
+  tulis("TEMBAK",.58f,-.415f,.010f,.94f,.94f,.94f);
+  bulat(.88f,-.40f,.045f,.06f,.94f,.45f,.40f);tulis("LUMBUNG",.88f,-.475f,.010f,.94f,.94f,.94f);
+  tulis("R2",.40f,-.495f,.020f,.94f,.94f,.94f);tulis("GOCEK",.40f,-.585f,.010f,.94f,.94f,.94f);
+  tulis("X",.72f,-.625f,.028f,.45f,.75f,.94f);tulis("OPER",.72f,-.755f,.010f,.94f,.94f,.94f);
   tulis("R1",.40f,-.775f,.020f,.94f,.94f,.94f);tulis("LARI",.40f,-.865f,.010f,.94f,.94f,.94f);}
  kotak(-.98f,.70f,-.72f,.98f,.16f,.28f,.12f);kotak(-.855f,.70f,-.845f,.98f,.85f,.85f,.80f);
  for(int i=0;i<12;i++){float mx=-.85f+pm[i].x/34*.12f,my=.84f-pm[i].z/13*.12f;
@@ -442,11 +450,11 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  int d=(int)sisa;char jam[6]={(char)('0'+d/600%10),(char)('0'+d/60%10),':',(char)('0'+d%60/10),(char)('0'+d%10),0};
  kotak(-.36f,.795f,.36f,.855f,.18f,.14f,.10f);tulis(jam,-.24f,.845f,.013f,.96f,.95f,.92f);
  tulis("SIANG",.24f,.845f,.013f,.96f,.95f,.92f);kotak(-.10f,.815f,.10f,.835f,.95f,.72f,.12f);
- kotak(.60f,.875f,.88f,.97f,.18f,.14f,.10f);tulis("JAMAL",.70f,.95f,.016f,.95f,.80f,.15f);
+ kotak(.60f,.875f,.88f,.97f,.18f,.14f,.10f);tulis("UCUP",.68f,.95f,.016f,.95f,.80f,.15f);
  kotak(.62f,.885f,.86f,.905f,.35f,.85f,.45f);
  bulat(.945f,.915f,0,.065f,.18f,.14f,.10f);
  kotak(.932f,.885f,.940f,.945f,.96f,.95f,.92f);kotak(.952f,.885f,.960f,.945f,.96f,.95f,.92f);
- {const char*NM[3]={"JAMAL","RAFAEL","DARMA"};int ID[3]={aktif,(aktif+5)%12,(aktif+7)%12};
+ {const char*NM[3]={"UCUP","RAFAEL","DARMA"};int ID[3]={aktif,(aktif+5)%12,(aktif+7)%12};
   for(int i=0;i<3;i++){P&p=pm[ID[i]];float X=p.x,Y=2.1f,Z=p.z;
    float cw=m.a[3]*X+m.a[7]*Y+m.a[11]*Z+m.a[15];if(cw<0.1f)continue;
    float sx=(m.a[0]*X+m.a[4]*Y+m.a[8]*Z+m.a[12])/cw;
