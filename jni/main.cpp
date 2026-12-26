@@ -28,9 +28,10 @@ static int init_gl(android_app* app){
     return 1;
 }
 
+#include "render.inc"
 static int ready=0;
 static void on_cmd(android_app* app,int32_t cmd){
-    if(cmd==APP_CMD_INIT_WINDOW && app->window) ready=init_gl(app);
+    if(cmd==APP_CMD_INIT_WINDOW && app->window) ready=init_gl(app); if(ready)init_shader();
     if(cmd==APP_CMD_TERM_WINDOW) ready=0;
 }
 void android_main(android_app* app){
@@ -42,8 +43,8 @@ void android_main(android_app* app){
             if(app->destroyRequested) return;
         }
         if(!ready) continue;
-        glClearColor(0.45f,0.30f,0.18f,1.0f);
-        glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+        draw();
+        
         eglSwapBuffers(disp,surf);
     }
 }
