@@ -1,6 +1,7 @@
 #include <vector>
 #include <cmath>
 #include <ctime>
+#include <cstdlib>
 static GLuint prog=0; static GLint aPos,aCol,uMVP;
 static const char* VS="attribute vec3 p;attribute vec3 c;varying vec3 v;varying vec3 wp;uniform mat4 m;void main(){v=c;wp=p;gl_Position=m*vec4(p,1.0);}";
 static const char* FS=
@@ -11,7 +12,7 @@ static const char* FS=
 "bool tanah=wp.y<0.005&&v.r>0.7&&v.g<0.6&&v.b<0.4;"
 "if(tanah){c*=0.86+a*0.18+b*0.10+d*0.06;"
 "float tepi=smoothstep(8.0,13.0,abs(wp.z))*0.14;"
-"float g=smoothstep(0.57,0.63,a*0.6+b*0.3+d*0.1+tepi);"
+"float g=smoothstep(0.53,0.59,a*0.6+b*0.3+d*0.1+tepi);"
 "c=mix(c,vec3(0.36,0.56,0.17)*(0.8+d*0.4),g);}"
 "else if(wp.y<0.0&&v.g>v.r){c*=0.70+a*0.35+b*0.25+d*0.20;}"
 "else if(v.r>0.95&&v.g>0.95){c=mix(c,vec3(0.85,0.62,0.40),smoothstep(0.55,0.85,b)*0.6);}"
@@ -111,35 +112,122 @@ static void pohon(float x,float z,float s){
  bola(x,2.8f*s,z,1.5f*s,.16f,.42f,.14f);
  bola(x+.9f*s,2.4f*s,z+.5f*s,1.0f*s,.24f,.54f,.17f);
  bola(x-.8f*s,3.3f*s,z+.3f*s,1.0f*s,.30f,.60f,.19f);}
-static float plx=-3,plz=3,fx=1,fz=0,blx=0,blz=0,vx=0,vz=0,camx=0,camz=0,jeda=0;
-static int joyId=-1,tendang=0;static float ox=0,oy=0,jx=0,jy=0;
+struct P{float x,z,hx,hz,fx,fz,ph,cd;int tim,gk;};
+static P pm[12];static int aktif=4,pemilik=-1,skor[2]={0,0},siap=0;
+static float blx=0,blz=0,vx=0,vz=0,camx=0,camz=0,sisa=180,pesta=0,pegang=0;
+static int joyId=-1,lariId=-1,mauOper=0,mauTembak=0;static float ox=0,oy=0,jx=0,jy=0;
+static const float TB[3][2]={{0.84f,-0.28f},{0.86f,-0.72f},{0.64f,-0.64f}};
+static float batas(float v,float a,float b){return v<a?a:v>b?b:v;}
+static float jarak(float a,float b){return sqrtf(a*a+b*b);}
+static void kickoff(){
+ static const float F[6][2]={{-32.5f,0},{-20,-6},{-20,6},{-9,-8},{-2,0},{-9,8}};
+ for(int i=0;i<12;i++){P&p=pm[i];int t=i/6,k=i%6;float s=t?-1.0f:1.0f;
+  p.tim=t;p.gk=k==0;p.hx=F[k][0]*s;p.hz=F[k][1];p.x=p.hx+(t&&k==4?4:0);p.z=p.hz;p.fx=s;p.fz=0;p.ph=0;p.cd=0;}
+ blx=blz=vx=vz=0;pemilik=-1;aktif=4;}
 static int32_t on_input(android_app*,AInputEvent* e){
  if(AInputEvent_getType(e)!=AINPUT_EVENT_TYPE_MOTION)return 0;
  int act=AMotionEvent_getAction(e),m=act&AMOTION_EVENT_ACTION_MASK;
  int idx=(act&AMOTION_EVENT_ACTION_POINTER_INDEX_MASK)>>AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT;
+ int id=AMotionEvent_getPointerId(e,idx);
  if(m==AMOTION_EVENT_ACTION_DOWN||m==AMOTION_EVENT_ACTION_POINTER_DOWN){
   float x=AMotionEvent_getX(e,idx),y=AMotionEvent_getY(e,idx);
-  if(x<W*0.5f){if(joyId<0){joyId=AMotionEvent_getPointerId(e,idx);ox=x;oy=y;jx=jy=0;}}else tendang=1;}
+  if(x<W*0.5f){if(joyId<0){joyId=id;ox=x;oy=y;jx=jy=0;}}
+  else for(int b=0;b<3;b++){float dx=(x/W*2-1-TB[b][0])*W/H,dy=1-y/H*2-TB[b][1];
+   if(jarak(dx,dy)<0.2f){if(b==0)mauTembak=1;else if(b==1)mauOper=1;else lariId=id;}}}
  else if(m==AMOTION_EVENT_ACTION_MOVE){
   for(int i=0;i<(int)AMotionEvent_getPointerCount(e);i++)if(AMotionEvent_getPointerId(e,i)==joyId){
-   float r=H*0.14f;jx=(AMotionEvent_getX(e,i)-ox)/r;jy=(AMotionEvent_getY(e,i)-oy)/r;
-   float l=sqrtf(jx*jx+jy*jy);if(l>1){jx/=l;jy/=l;}}}
- else if(m==AMOTION_EVENT_ACTION_UP||m==AMOTION_EVENT_ACTION_CANCEL){joyId=-1;jx=jy=0;}
- else if(m==AMOTION_EVENT_ACTION_POINTER_UP&&AMotionEvent_getPointerId(e,idx)==joyId){joyId=-1;jx=jy=0;}
+   float r=H*0.13f;jx=(AMotionEvent_getX(e,i)-ox)/r;jy=(AMotionEvent_getY(e,i)-oy)/r;
+   float l=jarak(jx,jy);if(l>1){jx/=l;jy/=l;}}}
+ else if(m==AMOTION_EVENT_ACTION_UP||m==AMOTION_EVENT_ACTION_CANCEL){joyId=lariId=-1;jx=jy=0;}
+ else if(m==AMOTION_EVENT_ACTION_POINTER_UP){if(id==joyId){joyId=-1;jx=jy=0;}if(id==lariId)lariId=-1;}
  return 1;}
-static float batas(float v,float a,float b){return v<a?a:v>b?b:v;}
+static void gerak(P&p,float dx,float dz,float laju,float dt){
+ float l=jarak(dx,dz);if(l<0.15f){p.ph=0;return;}
+ float st=laju*dt<l?laju*dt:l;p.fx=dx/l;p.fz=dz/l;
+ p.x=batas(p.x+p.fx*st,-35,35);p.z=batas(p.z+p.fz*st,-13.2f,13.2f);p.ph+=st*2.6f;}
+static void lepas(int i,float tx,float tz,float laju){
+ float dx=tx-blx,dz=tz-blz,l=jarak(dx,dz)+0.001f;vx=dx/l*laju;vz=dz/l*laju;
+ pm[i].cd=0.45f;if(pm[i].gk)for(int k=0;k<12;k++)if(pm[k].tim!=pm[i].tim)pm[k].cd=0.7f;pm[i].fx=dx/l;pm[i].fz=dz/l;pemilik=-1;}
+static void oper(int i){
+ P&p=pm[i];int best=-1;float nilai=-1e9f;
+ for(int k=p.tim*6+1;k<p.tim*6+6;k++){if(k==i)continue;
+  float dx=pm[k].x-p.x,dz=pm[k].z-p.z,d=jarak(dx,dz)+0.001f;
+  float n=(dx*p.fx+dz*p.fz)/d*20-d*0.4f;if(n>nilai){nilai=n;best=k;}}
+ if(best<0)return;
+ float d=jarak(pm[best].x-blx,pm[best].z-blz);lepas(i,pm[best].x,pm[best].z,batas(d*1.6f+6,10,30));
+ if(p.tim==0)aktif=best;}
+static int terdekat(int t,int kecuali){
+ int b=-1;float m=1e9f;for(int k=t*6+1;k<t*6+6;k++){float d=jarak(pm[k].x-blx,pm[k].z-blz);
+  if(k!=kecuali&&d<m){m=d;b=k;}}return b;}
 static void update(){
  static double lalu=0;timespec ts;clock_gettime(CLOCK_MONOTONIC,&ts);
  double kini=ts.tv_sec+ts.tv_nsec*1e-9;float dt=lalu>0?(float)(kini-lalu):0;lalu=kini;if(dt>0.05f)dt=0.05f;
- float l=sqrtf(jx*jx+jy*jy);if(l>0.15f){fx=jx/l;fz=jy/l;plx=batas(plx+jx*9*dt,-35,35);plz=batas(plz+jy*9*dt,-13.5f,13.5f);}
- jeda-=dt;float dx=blx-plx,dz=blz-plz,d=sqrtf(dx*dx+dz*dz);
- if(tendang){if(d<1.8f){vx=fx*24;vz=fz*24;jeda=0.35f;}tendang=0;}
- if(jeda<=0&&d<0.9f&&l>0.15f){vx=(plx+fx*1.0f-blx)*6+jx*9;vz=(plz+fz*1.0f-blz)*6+jy*9;}
- blx+=vx*dt;blz+=vz*dt;float g=1.0f-1.6f*dt;vx*=g;vz*=g;
+ if(!siap){kickoff();siap=1;}
+ if(pesta>0){pesta-=dt;mauOper=mauTembak=0;if(pesta<=0)kickoff();return;}
+ sisa-=dt;if(sisa<=0){sisa=180;skor[0]=skor[1]=0;kickoff();}
+ for(int i=0;i<12;i++)pm[i].cd-=dt;
+ // perebutan bola
+ if(pemilik>=0&&jarak(pm[pemilik].x-blx,pm[pemilik].z-blz)>2.0f)pemilik=-1;
+ for(int i=0;i<12;i++){P&p=pm[i];if(p.cd>0||i==pemilik)continue;
+  if(jarak(p.x-blx,p.z-blz)<(p.gk?(jarak(vx,vz)>15?0.8f:1.6f):0.95f)||(pemilik>=0&&pm[pemilik].tim!=p.tim&&!pm[pemilik].gk&&pegang>0.5f&&jarak(p.x-pm[pemilik].x,p.z-pm[pemilik].z)<1.1f)){
+   if(pemilik>=0){if(pm[pemilik].tim==p.tim||pm[pemilik].gk)continue;pm[pemilik].cd=0.9f;}
+   pemilik=i;pegang=0;p.cd=0;if(p.tim==0&&!p.gk)aktif=i;break;}}
+ pegang+=dt;
+ int kejar0=terdekat(0,aktif),kejar1=terdekat(1,-1);
+ for(int i=0;i<12;i++){P&p=pm[i];float arah=p.tim?-1.0f:1.0f;
+  if(i==aktif){float l=jarak(jx,jy);if(l>0.15f)gerak(p,jx,jy,lariId>=0?12.0f:8.5f,dt);else p.ph=0;continue;}
+  if(p.gk){gerak(p,p.hx-p.x,batas(blz,-2.6f,2.6f)-p.z,4.0f,dt);
+   if(pemilik==i&&pegang>0.7f)oper(i);continue;}
+  if(pemilik==i){gerak(p,arah*33-p.x,-p.z*0.5f,p.tim?5.8f:7.0f,dt);
+   if(fabsf(arah*34-p.x)<11&&pegang>0.3f)lepas(i,arah*36,(rand()%2?1:-1)*(1.2f+(rand()%18)*0.1f),27);
+   else if(pegang>1.6f+(i%3)*0.5f)oper(i);continue;}
+  bool punya=pemilik>=0&&pm[pemilik].tim==p.tim;
+  if(!punya&&i==(p.tim?kejar1:kejar0))gerak(p,blx-p.x,blz-p.z,p.tim?6.8f:7.2f,dt);
+  else{float tx=batas(p.hx+blx*0.65f+(punya?arah*7:0),-30,30),tz=batas(p.hz+blz*0.3f,-12,12);
+   gerak(p,tx-p.x,tz-p.z,5.5f,dt);}}
+ // tombol
+ P&a=pm[aktif];bool dekat=jarak(a.x-blx,a.z-blz)<2.0f;
+ if(mauTembak){if(dekat)lepas(aktif,36,fabsf(jy)>0.3f?batas(jy*3,-2.6f,2.6f):(pm[6].z>0?-2.3f:2.3f),32);mauTembak=0;}
+ if(mauOper){if(dekat)oper(aktif);else aktif=terdekat(0,aktif);mauOper=0;}
+ if(pemilik>=0){P&p=pm[pemilik];float k=batas(dt*14,0,1);
+  float tx=p.x+p.fx*0.9f,tz=p.z+p.fz*0.9f;vx=vz=0;blx+=(tx-blx)*k;blz+=(tz-blz)*k;}
+ else{blx+=vx*dt;blz+=vz*dt;float g=1.0f-1.6f*dt;vx*=g;vz*=g;}
  if(fabsf(blz)>12.8f){blz=batas(blz,-12.8f,12.8f);vz=-vz*0.6f;}
- if(fabsf(blx)>33.8f){if(fabsf(blz)<3){if(fabsf(blx)>35.0f){blx=blz=vx=vz=0;plx=-3;plz=0;fx=1;fz=0;}}
-  else{blx=batas(blx,-33.8f,33.8f);vx=-vx*0.6f;}}
- float k=batas(dt*4,0,1);camx+=(batas(blx,-20,20)-camx)*k;camz+=(blz*0.4f-camz)*k;}
+ if(fabsf(blx)>33.9f){if(fabsf(blz)<2.9f){if(fabsf(blx)>34.5f){skor[blx>0?0:1]++;pesta=2.0f;pemilik=-1;vx=vz=0;}}
+  else{blx=batas(blx,-33.9f,33.9f);vx=-vx*0.6f;}}
+ float k=batas(dt*4,0,1);camx+=(batas(blx,-21,21)-camx)*k;camz+=(blz*0.4f-camz)*k;}
+static void tungkai(float x0,float y0,float z0,float x1,float y1,float z1,float rad,float r,float g,float b){
+ for(int i=0;i<6;i++){float a=i*1.0472f,c=(i+1)*1.0472f;
+  float ax=cosf(a)*rad,az=sinf(a)*rad,cx=cosf(c)*rad,cz=sinf(c)*rad,s=.8f+.2f*cosf(a);
+  tri(x0+ax,y0,z0+az,x0+cx,y0,z0+cz,x1+cx,y1,z1+cz,r*s,g*s,b*s);
+  tri(x0+ax,y0,z0+az,x1+cx,y1,z1+cz,x1+ax,y1,z1+az,r*s,g*s,b*s);}}
+static void pemain(const P&p){
+ float r=.96f,g=.78f,b=.10f;if(p.tim){r=.52f;g=.20f;b=.80f;}
+ if(p.gk){r=p.tim?.90f:.15f;g=p.tim?.25f:.60f;b=p.tim?.25f:.92f;}
+ float ay=sinf(p.ph),x=p.x,z=p.z;
+ for(int s=-1;s<=1;s+=2){float sx=-p.fz*s,sz=p.fx*s,u=ay*s*.55f;
+  float kx=x+sx*.2f+p.fx*u,kz=z+sz*.2f+p.fz*u,ky=.08f+(u>0?u*.35f:0);
+  tungkai(kx,ky,kz,x+sx*.18f,.95f,z+sz*.18f,.12f,.80f,.56f,.40f);
+  tungkai(x+sx*.19f+p.fx*u*.35f,.68f,z+sz*.19f+p.fz*u*.35f,x+sx*.17f,1.02f,z+sz*.17f,.17f,.10f,.14f,.24f);
+  bx(kx+p.fx*.08f,kz+p.fz*.08f,.26f,.26f,ky-.08f,ky+.1f,.92f,.92f,.92f);
+  tungkai(x+sx*.5f-p.fx*u*.8f,1.12f,z+sz*.5f-p.fz*u*.8f,x+sx*.38f,1.72f,z+sz*.38f,.11f,r,g,b);}
+ tungkai(x,.98f,z,x+p.fx*.1f,1.78f,z+p.fz*.1f,.36f,r,g,b);
+ bola(x+p.fx*.12f,2.08f,z+p.fz*.12f,.3f,.86f,.62f,.45f);
+ bola(x+p.fx*.06f,2.2f,z+p.fz*.06f-.03f,.31f,.09f,.07f,.05f);
+ bayang(x,z,.25f,1.9f,.9f);}
+static void kotak(float x1,float y1,float x2,float y2,float r,float g,float b){
+ tri(x1,y1,0,x2,y1,0,x2,y2,0,r,g,b);tri(x1,y1,0,x2,y2,0,x1,y2,0,r,g,b);}
+static void tulis(const char*s,float cx,float y,float u,float r,float g,float b){
+ static const char*K="0123456789ABEGIKLMNOPRTU:-!";
+ static const char*F[]={"111101101101111","010110010010111","111001111100111","111001111001111","101101111001001",
+ "111100111001111","111100111101111","111001001001001","111101111101111","111101111001111","010101111101101",
+ "110101110101110","111100111100111","111100101101111","111010010010111","101101110101101","100100100100111",
+ "101111111101101","101111111111101","111101101101111","111101111100100","110101110101101","111010010010010",
+ "101101101101111","000010000010000","000000111000000","010010010000010"};
+ int n=0;while(s[n])n++;float a=(float)H/W,x=cx-(n*4-1)*u*a*0.5f;
+ for(int i=0;i<n;i++,x+=4*u*a){int k=0;while(K[k]&&K[k]!=s[i])k++;if(!K[k])continue;
+  for(int q=0;q<15;q++)if(F[k][q]=='1'){float px=x+(q%3)*u*a,py=y-(q/3)*u;kotak(px,py-u,px+u*a,py,r,g,b);}}}
+static void angka(char*o,int v){int n=0;if(v>9)o[n++]='0'+v/10%10;o[n++]='0'+v%10;o[n]=0;}
 static void lingkar(float cx,float cy,float r0,float r1,float c){
  float a=(float)H/W;for(int i=0;i<24;i++){float p=i*6.2831f/24,q=(i+1)*6.2831f/24;
  float x1=cosf(p),y1=sinf(p),x2=cosf(q),y2=sinf(q);
@@ -159,12 +247,12 @@ orang2(x,-15.2f-(i%2)*.7f,c[i%5][0],c[i%5][1],c[i%5][2],1);}
 for(int i=0;i<10;i++){float c[5][3]={{.9f,.3f,.3f},{.3f,.5f,.9f},{.95f,.85f,.3f},{.4f,.8f,.4f},{.95f,.95f,.95f}};
 orang2(-36.0f,-10+i*2.1f,c[i%5][0],c[i%5][1],c[i%5][2],1);
 orang2(36.0f,-10+i*2.1f,c[(i+2)%5][0],c[(i+2)%5][1],c[(i+2)%5][2],1);}
-orang2(-20,0,.2f,.6f,.9f,0);orang2(-8,-4,.95f,.8f,.15f,0);orang2(plx,plz,.95f,.8f,.15f,0);
-orang2(4,-3,.95f,.8f,.15f,0);orang2(10,4,.95f,.8f,.15f,0);orang2(-1,-1,.55f,.3f,.85f,0);
-orang2(6,1,.55f,.3f,.85f,0);orang2(12,-4,.55f,.3f,.85f,0);orang2(18,2,.55f,.3f,.85f,0);orang2(20,0,.9f,.4f,.2f,0);
-bola(blx,.25f,blz,.25f,.94f,.94f,.94f);
-for(int i=0;i<20;i++){float a=i*.31416f,b=(i+1)*.31416f;
-tri(plx+cosf(a)*.6f,.02f,plz+sinf(a)*.6f,plx+cosf(a)*.8f,.02f,plz+sinf(a)*.8f,plx+cosf(b)*.8f,.02f,plz+sinf(b)*.8f,.94f,.85f,.1f);}}
+for(int i=0;i<12;i++)pemain(pm[i]);
+bola(blx,.32f,blz,.32f,.94f,.94f,.94f);
+{P&a=pm[aktif];for(int i=0;i<20;i++){float q=i*.31416f,w=(i+1)*.31416f;
+tri(a.x+cosf(q)*.85f,.02f,a.z+sinf(q)*.85f,a.x+cosf(q)*1.1f,.02f,a.z+sinf(q)*1.1f,a.x+cosf(w)*1.1f,.02f,a.z+sinf(w)*1.1f,.94f,.85f,.1f);}
+tri(a.x-.35f,3.3f,a.z,a.x+.35f,3.3f,a.z,a.x,2.75f,a.z,.94f,.85f,.1f);}
+}
 static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,surf,EGL_HEIGHT,&H);glViewport(0,0,W,H);
  glClearColor(0.25f,0.45f,0.18f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
  glEnable(GL_DEPTH_TEST);V.clear();
@@ -179,7 +267,7 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
   tri(cosf(a1)*7.5f,0.01f,sinf(a1)*7.5f,cosf(a2)*7.8f,0.01f,sinf(a2)*7.8f,cosf(a1)*7.8f,0.01f,sinf(a1)*7.8f,1,1,1);}
  update();scene();glUseProgram(prog);
 
- M m=mul(persp(0.55f,(float)W/H,3.0f,150),look(camx*0.75f,16,27+camz,camx,0,-1+camz));
+ M m=mul(persp(0.50f,(float)W/H,3.0f,150),look(camx*0.85f,17,26+camz,camx,0,-0.5f+camz));
  glUniformMatrix4fv(uMVP,1,GL_FALSE,m.a);
  glEnableVertexAttribArray(aPos);glEnableVertexAttribArray(aCol);
  glVertexAttribPointer(aPos,3,GL_FLOAT,GL_FALSE,24,V.data());
@@ -188,7 +276,16 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  V.clear();glDisable(GL_DEPTH_TEST);
  float cx=joyId<0?-0.75f:ox/W*2-1,cy=joyId<0?-0.55f:1-oy/H*2;
  lingkar(cx,cy,.27f,.29f,.9f);lingkar(cx+jx*.28f*H/W,cy-jy*.28f,0,.11f,.9f);
- lingkar(0.78f,-0.55f,0,.15f,.85f);
+ for(int b=0;b<3;b++){lingkar(TB[b][0],TB[b][1],0,.17f,(b==2&&lariId>=0)?.6f:.25f);lingkar(TB[b][0],TB[b][1],.16f,.18f,.9f);}
+ tulis("TEMBAK",TB[0][0],TB[0][1]+.03f,.012f,.94f,.6f,.85f);tulis("OPER",TB[1][0],TB[1][1]+.04f,.017f,.6f,.75f,.94f);tulis("LARI",TB[2][0],TB[2][1]+.04f,.017f,.94f,.9f,.7f);
+ kotak(-.42f,.82f,-.1f,.95f,.93f,.7f,.1f);kotak(-.1f,.81f,.1f,.96f,.94f,.93f,.85f);kotak(.1f,.82f,.42f,.95f,.5f,.2f,.75f);
+ tulis("KUNING",-.26f,.91f,.018f,.1f,.08f,.05f);tulis("UNGU",.26f,.91f,.018f,.94f,.94f,.94f);
+ char a0[3],a1[3],sk[8];angka(a0,skor[0]);angka(a1,skor[1]);
+ {int n=0;for(char*p=a0;*p;)sk[n++]=*p++;sk[n++]='-';for(char*p=a1;*p;)sk[n++]=*p++;sk[n]=0;}
+ tulis(sk,0,.94f,.022f,.1f,.08f,.05f);
+ int d=(int)sisa;char jam[5]={(char)('0'+d/60),':',(char)('0'+d%60/10),(char)('0'+d%10),0};
+ kotak(-.07f,.72f,.07f,.80f,.1f,.08f,.05f);tulis(jam,0,.785f,.011f,.94f,.94f,.94f);
+ if(pesta>0)tulis("GOL!",0,.3f,.09f,.94f,.8f,.1f);
  M I={};I.a[0]=I.a[5]=I.a[10]=I.a[15]=1;glUniformMatrix4fv(uMVP,1,GL_FALSE,I.a);
  glVertexAttribPointer(aPos,3,GL_FLOAT,GL_FALSE,24,V.data());
  glVertexAttribPointer(aCol,3,GL_FLOAT,GL_FALSE,24,V.data()+3);
