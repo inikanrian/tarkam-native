@@ -295,8 +295,8 @@ static void pemain(const P&p){
   float px=x+sx*.17f,pz=z+sz*.17f,py=.98f+naik;
   float ax=px+fx*maju,az=pz+fz*maju,ay=.1f+angkat;
   float lx=(px+ax)*.5f+fx*(.12f+angkat*.6f),lz=(pz+az)*.5f+fz*(.12f+angkat*.6f),ly=(py+ay)*.5f+.03f;
-  tungkai(lx,ly,lz,px,py,pz,.13f,k[0],k[1],k[2]);
-  tungkai(ax,ay,az,lx,ly,lz,.095f,k[0],k[1],k[2]);
+  tungkai(lx,ly,lz,px,py,pz,.10f,k[0],k[1],k[2]);
+  tungkai(ax,ay,az,lx,ly,lz,.075f,k[0],k[1],k[2]);
   float kx=ax+(lx-ax)*.65f,ky=ay+(ly-ay)*.65f,kz=az+(lz-az)*.65f;
   tungkai(ax,ay,az,kx,ky,kz,.115f,r,g,b);tungkai(ax+(lx-ax)*.55f,ay+(ly-ay)*.55f,az+(lz-az)*.55f,kx,ky,kz,.125f,tr,tg,tb);
   tungkai((px+lx)*.5f,(py+ly)*.5f+.04f,(pz+lz)*.5f,px,py+.08f,pz,.18f,cr,cg,cb);
@@ -306,8 +306,8 @@ static void pemain(const P&p){
   float ex=x+sx*.55f+fx*ay2*.7f,ez=z+sz*.55f+fz*ay2*.7f,ey=1.3f+naik;
   float tx=ex+fx*(.1f+.28f*m),tz=ez+fz*(.1f+.28f*m),ty=1.0f+naik+.25f*m;
   if(raya){ex=x+sx*.7f;ez=z+sz*.7f;ey=2.15f+naik;tx=x+sx*.85f;tz=z+sz*.85f;ty=2.7f+naik;}
-  tungkai(ex,ey,ez,bx0,by,bz0,.11f,r,g,b);
-  tungkai(tx,ty,tz,ex,ey,ez,.08f,k[0],k[1],k[2]);
+  tungkai(ex,ey,ez,bx0,by,bz0,.085f,r,g,b);
+  tungkai(tx,ty,tz,ex,ey,ez,.06f,k[0],k[1],k[2]);
   tungkai((ex+bx0)*.5f,(ey+by)*.5f,(ez+bz0)*.5f,ex*.3f+bx0*.7f,ey*.3f+by*.7f,ez*.3f+bz0*.7f,.125f,tr,tg,tb);
   bola(tx,ty,tz,.11f,k[0],k[1],k[2]);bola(bx0,by,bz0,.13f,r,g,b);bola(lx,ly,lz,.1f,k[0],k[1],k[2]);}
  tungkai(x,.95f+naik,z,x+fx*.1f*m,1.3f+naik,z+fz*.1f*m,.29f,r*.9f,g*.9f,b*.9f);
