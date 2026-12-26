@@ -116,7 +116,7 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
   tri(cosf(a1)*7.5f,0.01f,sinf(a1)*7.5f,cosf(a2)*7.5f,0.01f,sinf(a2)*7.5f,cosf(a2)*7.8f,0.01f,sinf(a2)*7.8f,1,1,1);
   tri(cosf(a1)*7.5f,0.01f,sinf(a1)*7.5f,cosf(a2)*7.8f,0.01f,sinf(a2)*7.8f,cosf(a1)*7.8f,0.01f,sinf(a1)*7.8f,1,1,1);}
  scene();glUseProgram(prog);
- M m=mul(persp(0.96f,(float)W/H,0.1f,200),look(0,13,24,0,0,-2));
+ M m=mul(persp(0.698f,(float)W/H,0.1f,200),look(0,13,24,0,0,0.2f));
  glUniformMatrix4fv(uMVP,1,GL_FALSE,m.a);
  glEnableVertexAttribArray(aPos);glEnableVertexAttribArray(aCol);
  glVertexAttribPointer(aPos,3,GL_FLOAT,GL_FALSE,24,V.data());
