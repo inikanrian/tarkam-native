@@ -389,14 +389,14 @@ glBufferData(GL_ARRAY_BUFFER,V.size()*sizeof(float),V.data(),GL_STATIC_DRAW);
 glBindBuffer(GL_ARRAY_BUFFER,0);V.clear();}
 static void scene(){
 for(int i=0;i<12;i++){size_t n0=V.size();pemain(pm[i]);
- float t=1.12f+((i*7)%3)*.05f;for(size_t j=n0;j<V.size();j+=6){if(V[j+1]<.01f)continue;V[j]=pm[i].x+(V[j]-pm[i].x)*t;V[j+1]*=t;V[j+2]=pm[i].z+(V[j+2]-pm[i].z)*t;}
+ float t=0.60f+((i*7)%3)*.03f;for(size_t j=n0;j<V.size();j+=6){if(V[j+1]<.01f)continue;V[j]=pm[i].x+(V[j]-pm[i].x)*t;V[j+1]*=t;V[j+2]=pm[i].z+(V[j+2]-pm[i].z)*t;}
  pose(n0,pm[i]);}
 for(int i=0;i<16;i++){float q=i*.3927f,w=(i+1)*.3927f;
  tri(blx,.015f,blz,blx+cosf(q)*.55f,.015f,blz+sinf(q)*.55f,blx+cosf(w)*.55f,.015f,blz+sinf(w)*.55f,.16f,.11f,.07f);}
 bola(blx,bly+.06f,blz,.40f,.94f,.94f,.94f);
 {P&a=pm[aktif];for(int i=0;i<20;i++){float q=i*.31416f,w=(i+1)*.31416f;
-tri(a.x+cosf(q)*.85f,.02f,a.z+sinf(q)*.85f,a.x+cosf(q)*1.1f,.02f,a.z+sinf(q)*1.1f,a.x+cosf(w)*1.1f,.02f,a.z+sinf(w)*1.1f,.94f,.85f,.1f);}
-tri(a.x-.35f,4.1f,a.z,a.x+.35f,4.1f,a.z,a.x,3.6f,a.z,.94f,.85f,.1f);}
+tri(a.x+cosf(q)*.50f,.02f,a.z+sinf(q)*.50f,a.x+cosf(q)*.68f,.02f,a.z+sinf(q)*.68f,a.x+cosf(w)*.68f,.02f,a.z+sinf(w)*.68f,.94f,.85f,.1f);}
+tri(a.x-.22f,2.35f,a.z,a.x+.22f,2.35f,a.z,a.x,2.0f,a.z,.94f,.85f,.1f);}
 }
 static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,surf,EGL_HEIGHT,&H);glViewport(0,0,W,H);
  glClearColor(0.25f,0.45f,0.18f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
@@ -418,7 +418,6 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  V.clear();glDisable(GL_DEPTH_TEST);
  float cx=joyId<0?-0.78f:ox/W*2-1,cy=joyId<0?-0.55f:1-oy/H*2;
  bulat(cx,cy,.26f,.285f,.85f,.85f,.80f);bulat(cx+jx*.26f*H/W,cy-jy*.26f,0,.10f,.75f,.75f,.70f);
- // tombol coklat transparan ala ss: L1 segitiga kotak O R2 X R1
  {const float B[7][2]={{.58f,-.02f},{.78f,-.06f},{.58f,-.34f},{.88f,-.40f},{.40f,-.56f},{.72f,-.68f},{.40f,-.84f}};
   for(int i=0;i<7;i++){bulat(B[i][0],B[i][1],0,.145f,.32f,.20f,.13f);bulat(B[i][0],B[i][1],.14f,.15f,.55f,.38f,.25f);}
   tulis("L1",.58f,.045f,.020f,.94f,.94f,.94f);tulis("GANTI",.58f,-.045f,.010f,.94f,.94f,.94f);
@@ -430,12 +429,10 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
   tulis("R2",.40f,-.495f,.020f,.94f,.94f,.94f);tulis("JAGA",.40f,-.585f,.010f,.94f,.94f,.94f);
   tulis("X",.72f,-.625f,.028f,.45f,.75f,.94f);tulis("TEKAN",.72f,-.755f,.010f,.94f,.94f,.94f);
   tulis("R1",.40f,-.775f,.020f,.94f,.94f,.94f);tulis("LARI",.40f,-.865f,.010f,.94f,.94f,.94f);}
- // minimap kiri atas
  kotak(-.98f,.70f,-.72f,.98f,.16f,.28f,.12f);kotak(-.855f,.70f,-.845f,.98f,.85f,.85f,.80f);
  for(int i=0;i<12;i++){float mx=-.85f+pm[i].x/34*.12f,my=.84f-pm[i].z/13*.12f;
   if(pm[i].tim)kotak(mx-.006f,my-.01f,mx+.006f,my+.01f,.65f,.30f,.85f);
   else kotak(mx-.006f,my-.01f,mx+.006f,my+.01f,.95f,.80f,.15f);}
- // papan skor tengah
  kotak(-.36f,.865f,-.075f,.97f,.95f,.72f,.12f);kotak(-.075f,.855f,.075f,.98f,.96f,.95f,.92f);
  kotak(.075f,.865f,.36f,.97f,.52f,.22f,.78f);
  tulis("KP. DUKU",-.215f,.945f,.016f,.10f,.08f,.05f);tulis("KP. MANGGIS",.215f,.945f,.014f,.96f,.95f,.92f);
@@ -444,16 +441,13 @@ static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,
  tulis(sk,0,.955f,.024f,.10f,.08f,.05f);
  int d=(int)sisa;char jam[6]={(char)('0'+d/600%10),(char)('0'+d/60%10),':',(char)('0'+d%60/10),(char)('0'+d%10),0};
  kotak(-.36f,.795f,.36f,.855f,.18f,.14f,.10f);tulis(jam,-.24f,.845f,.013f,.96f,.95f,.92f);
- tulis("SIANG",.24f,.845f,.013f,.96f,.95f,.92f);
- kotak(-.10f,.815f,.10f,.835f,.95f,.72f,.12f);
- // nama + stamina kanan atas, pause
+ tulis("SIANG",.24f,.845f,.013f,.96f,.95f,.92f);kotak(-.10f,.815f,.10f,.835f,.95f,.72f,.12f);
  kotak(.60f,.875f,.88f,.97f,.18f,.14f,.10f);tulis("JAMAL",.70f,.95f,.016f,.95f,.80f,.15f);
  kotak(.62f,.885f,.86f,.905f,.35f,.85f,.45f);
  bulat(.945f,.915f,0,.065f,.18f,.14f,.10f);
  kotak(.932f,.885f,.940f,.945f,.96f,.95f,.92f);kotak(.952f,.885f,.960f,.945f,.96f,.95f,.92f);
- // nama di atas pemain
  {const char*NM[3]={"JAMAL","RAFAEL","DARMA"};int ID[3]={aktif,(aktif+5)%12,(aktif+7)%12};
-  for(int i=0;i<3;i++){P&p=pm[ID[i]];float X=p.x,Y=3.4f,Z=p.z;
+  for(int i=0;i<3;i++){P&p=pm[ID[i]];float X=p.x,Y=2.1f,Z=p.z;
    float cw=m.a[3]*X+m.a[7]*Y+m.a[11]*Z+m.a[15];if(cw<0.1f)continue;
    float sx=(m.a[0]*X+m.a[4]*Y+m.a[8]*Z+m.a[12])/cw;
    float sy=(m.a[1]*X+m.a[5]*Y+m.a[9]*Z+m.a[13])/cw;
