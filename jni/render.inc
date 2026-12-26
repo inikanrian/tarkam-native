@@ -362,8 +362,8 @@ static void buat_tetap(){V.clear();
  quad(-34,-13,-34+w,13,0.01f,1,1,1);quad(34-w,-13,34,13,0.01f,1,1,1);
  quad(-w/2,-13,w/2,13,0.01f,1,1,1);
  quad(-34,-7.5f,-24,-7.5f+w,0.01f,1,1,1);quad(-34,7.5f-w,-24,7.5f,0.01f,1,1,1);quad(-24-w/2,-7.5f,-24+w/2,7.5f,0.01f,1,1,1);quad(24,7.5f-w,34,7.5f,0.01f,1,1,1);quad(24,-7.5f,34,-7.5f+w,0.01f,1,1,1);quad(24-w/2,-7.5f,24+w/2,7.5f,0.01f,1,1,1);for(int i=0;i<40;i++){float a1=i*6.2831f/40,a2=(i+1)*6.2831f/40;
-  tri(cosf(a1)*7.5f,0.01f,sinf(a1)*7.5f,cosf(a2)*7.5f,0.01f,sinf(a2)*7.5f,cosf(a2)*7.8f,0.01f,sinf(a2)*7.8f,1,1,1);
-  tri(cosf(a1)*7.5f,0.01f,sinf(a1)*7.5f,cosf(a2)*7.8f,0.01f,sinf(a2)*7.8f,cosf(a1)*7.8f,0.01f,sinf(a1)*7.8f,1,1,1);}
+  tri(cosf(a1)*5.5f,0.01f,sinf(a1)*5.5f,cosf(a2)*5.5f,0.01f,sinf(a2)*5.5f,cosf(a2)*5.8f,0.01f,sinf(a2)*5.8f,1,1,1);
+  tri(cosf(a1)*5.5f,0.01f,sinf(a1)*5.5f,cosf(a2)*5.8f,0.01f,sinf(a2)*5.8f,cosf(a1)*5.8f,0.01f,sinf(a1)*5.8f,1,1,1);}
 for(int i=0;i<24;i++)pohon(-46+i*4.0f,-24.0f-(i%3)*2.2f,1.1f+(i%4)*.15f);
 for(int i=0;i<10;i++){float z=-20+i*4.2f;pohon(-38.0f-(i%3)*2,z,1.0f+(i%3)*.2f);pohon(38.0f+(i%3)*2,z,1.0f+(i%2)*.3f);pohon(-45.0f,z+2,1.3f);pohon(45.0f,z+2,1.3f);}
 gubuk(-16,-19,1);gubuk(-6,-20,1.15f);gubuk(5,-19,1);gubuk(15,-20,1.1f);gubuk(-25,-17,.9f);gubuk(25,-17,.9f);
