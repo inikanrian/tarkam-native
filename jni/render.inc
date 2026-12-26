@@ -18,7 +18,7 @@ static const char* FS=
 "c*=0.68+a*0.34+b*0.22+d*0.16+e*0.10;"
 "float batu=step(0.93,h(floor(wp.xz*9.0)));c=mix(c,vec3(0.62,0.55,0.45),batu*0.5);"
 "float tepi=smoothstep(7.0,13.0,abs(wp.z))*0.16+smoothstep(26.0,34.0,abs(wp.x))*0.10;"
-"float g=smoothstep(0.60,0.68,a*0.55+b*0.32+d*0.13+tepi);"
+"float g=smoothstep(0.72,0.80,a*0.55+b*0.32+d*0.13+tepi);"
 "c=mix(c,vec3(0.26,0.46,0.14)*(0.65+d*0.55+e*0.25),g);}"
 "else if(v.g>v.r&&v.g>v.b){c*=0.62+fb(q*2.2)*0.55+d*0.25+e*0.18;"
 "c=mix(c,vec3(0.45,0.66,0.20),smoothstep(0.62,0.85,fb(q*3.1))*0.45);}"
@@ -137,7 +137,7 @@ for(int i=0;i<=12;i++){float z=-3+i*.5f;tri(x,1.95f,z-.02f,x,1.95f,z+.02f,x+d,.6
 static void pohon(float x,float z,float s){
  cyl(x,z,.16f*s,0,2.6f*s,.36f,.25f,.15f);cyl(x+.25f*s,z,.10f*s,1.6f*s,3.0f*s,.36f,.25f,.15f);
  for(int i=0;i<9;i++){float a=i*2.399f,r=(i%3)*.75f*s;
-  bola(x+cosf(a)*r,(3.0f+(i%4)*.42f)*s,z+sinf(a)*r*.7f,(1.05f-(i%3)*.16f)*s,.15f+(i%4)*.05f,.40f+(i%4)*.07f,.13f+(i%3)*.03f);}
+  bola(x+cosf(a)*r,(3.0f+(i%4)*.42f)*s,z+sinf(a)*r*.7f,(1.05f-(i%3)*.16f)*s,.12f+(i%4)*.04f,.28f+(i%4)*.06f,.13f+(i%3)*.03f);}
  for(int i=0;i<12;i++){float a=i*.5236f,b=a+.5236f;
   tri(x+.8f,-.03f,z+.8f,x+.8f+cosf(a)*2.4f*s,-.03f,z+.8f+sinf(a)*1.7f*s,x+.8f+cosf(b)*2.4f*s,-.03f,z+.8f+sinf(b)*1.7f*s,.16f,.34f,.10f);}}
 static void warung(float x,float z){
@@ -369,8 +369,8 @@ static void bulat(float cx,float cy,float r0,float r1,float r,float g,float b){
  tri(cx+x1*r0*a,cy+y1*r0,0,cx+x2*r1*a,cy+y2*r1,0,cx+x2*r0*a,cy+y2*r0,0,r,g,b);}}
 // Dibuat sekali saja lalu disimpan di memori GPU
 static void buat_tetap(){V.clear();
- quad(-60,-40,60,32,-0.05f,0.30f,0.58f,0.18f);
- quad(-34,-13,34,13,0,0.74f,0.54f,0.34f);
+ quad(-60,-40,60,32,-0.05f,0.24f,0.44f,0.16f);
+ quad(-34,-13,34,13,0,0.78f,0.60f,0.40f);
  for(int k=0;k<40;k++){float a=k*.1571f,b=a+.1571f;
   tri(cosf(a)*5.6f,.012f,sinf(a)*5.6f,cosf(a)*5.85f,.012f,sinf(a)*5.85f,cosf(b)*5.85f,.012f,sinf(b)*5.85f,1,1,1);
   tri(cosf(a)*5.6f,.012f,sinf(a)*5.6f,cosf(b)*5.85f,.012f,sinf(b)*5.85f,cosf(b)*5.6f,.012f,sinf(b)*5.6f,1,1,1);}
@@ -411,12 +411,12 @@ tri(a.x+cosf(q)*.50f,.02f,a.z+sinf(q)*.50f,a.x+cosf(q)*.68f,.02f,a.z+sinf(q)*.68
 tri(a.x-.22f,2.35f,a.z,a.x+.22f,2.35f,a.z,a.x,2.0f,a.z,.94f,.85f,.1f);}
 }
 static void draw(){eglQuerySurface(disp,surf,EGL_WIDTH,&W);eglQuerySurface(disp,surf,EGL_HEIGHT,&H);glViewport(0,0,W,H);
- glClearColor(0.25f,0.45f,0.18f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+ glClearColor(0.20f,0.38f,0.16f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
  glEnable(GL_DEPTH_TEST);V.clear();
  if(!vboTetap)buat_tetap();
  V.clear();update();scene();glUseProgram(prog);glUniform1f(uDunia,1);
 
- M m=mul(persp(0.70f,(float)W/H,1.0f,150),look(camx*0.85f,15.5f,31+camz,camx,0,-2.0f+camz));
+ M m=mul(persp(0.70f,(float)W/H,1.0f,150),look(camx*0.85f,9.5f,24+camz,camx,0,-4.0f+camz));
  glUniformMatrix4fv(uMVP,1,GL_FALSE,m.a);
  glEnableVertexAttribArray(aPos);glEnableVertexAttribArray(aCol);
  glBindBuffer(GL_ARRAY_BUFFER,vboTetap);
