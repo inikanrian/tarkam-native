@@ -1,0 +1,29 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: ndk
+        uses: nttld/setup-ndk@v1
+        with: { ndk-version: r26d }
+      - name: compile so
+        run: |
+          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=${{ steps.ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_NDK=${{ steps.ndk.outputs.ndk-path }}
+          cmake --build build -j2
+          ls -lh build/libtarkam.so
+      - name: pack apk
+        run: |
+          BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          $ANDROID_HOME/build-tools/$BT/aapt2 link -o base.apk -I $ANDROID_HOME/platforms/android-34/android.jar --manifest AndroidManifest.xml
+          mkdir -p apk/lib/arm64-v8a
+          cp build/libtarkam.so apk/lib/arm64-v8a/
+          cp base.apk unsigned.apk
+          cd apk && zip -r ../unsigned.apk lib && cd ..
+          $ANDROID_HOME/build-tools/$BT/zipalign -f 4 unsigned.apk aligned.apk
+          keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=debug"
+          $ANDROID_HOME/build-tools/$BT/apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out tarkam.apk aligned.apk
+          ls -lh tarkam.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: tarkam-apk, path: tarkam.apk }
