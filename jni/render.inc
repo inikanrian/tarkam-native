@@ -290,7 +290,7 @@ static void pemain(const P&p){
  bool raya=pesta>0&&p.tim==cetak;if(raya)naik=fabsf(sinf(p.ph))*.55f;
  float x=p.x,z=p.z,fx=p.fx,fz=p.fz,cx=x+fx*.28f*m,cz=z+fz*.28f*m;
  for(int s=-1;s<=1;s+=2){float sx=-fz*s,sz=fx*s,a=sinf(p.ph+(s>0?3.1416f:0)),c=cosf(p.ph+(s>0?3.1416f:0));
-  float maju=a*.62f*m,angkat=(c>0?c:0)*.45f*m;
+  float maju=a*.55f*m,angkat=(c>0?c:0)*.45f*m;
   if(p.tendang>0){float t=1-p.tendang/.3f;if(s>0){maju=-.45f+1.45f*t;angkat=.55f*sinf(t*3.14f);}else{maju=-.1f;angkat=0;}}
   float px=x+sx*.17f,pz=z+sz*.17f,py=.98f+naik;
   float ax=px+fx*maju,az=pz+fz*maju,ay=.1f+angkat;
@@ -302,28 +302,28 @@ static void pemain(const P&p){
   tungkai((px+lx)*.5f,(py+ly)*.5f+.04f,(pz+lz)*.5f,px,py+.08f,pz,.18f,cr,cg,cb);
   tungkai(ax-fx*.04f,ay-.02f,az-fz*.04f,ax+fx*.2f,ay-.03f,az+fz*.2f,.11f,sp[0],sp[1],sp[2]);
   bola(ax+fx*.2f,ay-.03f,az+fz*.2f,.12f,sp[0],sp[1],sp[2]);
-  float bx0=cx+sx*.4f,bz0=cz+sz*.4f,by=1.68f+naik,ay2=-a*.5f*m;
-  float ex=x+sx*.55f+fx*ay2*.7f,ez=z+sz*.55f+fz*ay2*.7f,ey=1.3f+naik;
-  float tx=ex+fx*(.1f+.28f*m),tz=ez+fz*(.1f+.28f*m),ty=1.0f+naik+.25f*m;
+  float bx0=cx+sx*.4f,bz0=cz+sz*.4f,by=1.42f+naik,ay2=-a*.5f*m;
+  float ex=x+sx*.55f+fx*ay2*.7f,ez=z+sz*.55f+fz*ay2*.7f,ey=1.12f+naik;
+  float tx=ex+fx*(.1f+.28f*m),tz=ez+fz*(.1f+.28f*m),ty=.88f+naik+.22f*m;
   if(raya){ex=x+sx*.7f;ez=z+sz*.7f;ey=2.15f+naik;tx=x+sx*.85f;tz=z+sz*.85f;ty=2.7f+naik;}
   tungkai(ex,ey,ez,bx0,by,bz0,.085f,r,g,b);
   tungkai(tx,ty,tz,ex,ey,ez,.06f,k[0],k[1],k[2]);
   tungkai((ex+bx0)*.5f,(ey+by)*.5f,(ez+bz0)*.5f,ex*.3f+bx0*.7f,ey*.3f+by*.7f,ez*.3f+bz0*.7f,.125f,tr,tg,tb);
   bola(tx,ty,tz,.11f,k[0],k[1],k[2]);bola(bx0,by,bz0,.13f,r,g,b);bola(lx,ly,lz,.1f,k[0],k[1],k[2]);}
- tungkai(x,.95f+naik,z,x+fx*.1f*m,1.3f+naik,z+fz*.1f*m,.29f,r*.9f,g*.9f,b*.9f);
- tungkai(x+fx*.1f*m,1.3f+naik,z+fz*.1f*m,cx,1.76f+naik,cz,.35f,r,g,b);
- bola(cx,1.76f+naik,cz,.34f,r,g,b);
+ tungkai(x,.83f+naik,z,x+fx*.1f*m,1.12f+naik,z+fz*.1f*m,.22f,r*.9f,g*.9f,b*.9f);
+ tungkai(x+fx*.1f*m,1.12f+naik,z+fz*.1f*m,cx,1.48f+naik,cz,.26f,r,g,b);
+ bola(cx,1.48f+naik,cz,.25f,r,g,b);
  // garis dada dan kerah
  tungkai(x+fx*.1f*m,1.42f+naik,z+fz*.1f*m,x*.6f+cx*.4f+fx*.06f*m,1.55f+naik,z*.6f+cz*.4f+fz*.06f*m,.365f,tr,tg,tb);
  tungkai(cx,1.99f+naik,cz,cx,2.07f+naik,cz,.17f,tr,tg,tb);
- float hx=cx+fx*.05f,hz=cz+fz*.05f,hy=2.34f+naik,sx=-fz,sz=fx;
- bola(hx,hy,hz,.37f,k[0],k[1],k[2]);
+ float hx=cx+fx*.05f,hz=cz+fz*.05f,hy=1.86f+naik,sx=-fz,sz=fx;
+ bola(hx,hy,hz,.27f,k[0],k[1],k[2]);
  for(int e=-1;e<=1;e+=2){
   bola(hx+fx*.33f+sx*e*.14f,hy,hz+fz*.33f+sz*e*.14f,.075f,.97f,.97f,.97f);
   bola(hx+fx*.39f+sx*e*.135f,hy,hz+fz*.39f+sz*e*.135f,.045f,.06f,.04f,.03f);
   bola(hx+sx*e*.36f,hy-.03f,hz+sz*e*.36f,.08f,k[0],k[1],k[2]);}
  float ox_=hx-fx*.07f,oz_=hz-fz*.07f;int gaya=(no+no/6)%4;
- bola(ox_,hy+.12f,oz_,.36f,.08f,.06f,.04f);
+ bola(ox_,hy+.09f,oz_,.27f,.08f,.06f,.04f);
  if(gaya==1)for(int i=0;i<4;i++){float o=.2f-i*.13f; // jambul
   bola(hx+fx*o,hy+.45f-i*i*.02f,hz+fz*o,.16f,.08f,.06f,.04f);}
  else if(gaya==2)for(int i=0;i<6;i++){float q=i*1.047f; // keriting
