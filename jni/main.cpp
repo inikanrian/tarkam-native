@@ -31,8 +31,17 @@ static int init_gl(android_app* app){
 #include "render.inc"
 static int ready=0;
 static void on_cmd(android_app* app,int32_t cmd){
-    if(cmd==APP_CMD_INIT_WINDOW && app->window) ready=init_gl(app); if(ready)init_shader();
-    if(cmd==APP_CMD_TERM_WINDOW) ready=0;
+    if(cmd==APP_CMD_INIT_WINDOW && app->window){
+        ready=init_gl(app);
+        if(ready) init_shader();
+    }
+    if(cmd==APP_CMD_TERM_WINDOW && ready){
+        ready=0;
+        eglMakeCurrent(disp,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
+        eglDestroyContext(disp,ctx);
+        eglDestroySurface(disp,surf);
+        eglTerminate(disp);
+    }
 }
 void android_main(android_app* app){
     app->onAppCmd=on_cmd;
